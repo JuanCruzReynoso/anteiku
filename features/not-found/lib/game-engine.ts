@@ -185,6 +185,88 @@ export class GameEngine {
     }
   }
 
+  // ─── Rendering ─────────────────────────────────────
+
+  render(ctx: CanvasRenderingContext2D): void {
+    const { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y } = this.config;
+
+    // Clear
+    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+    // Ground line
+    ctx.strokeStyle = "#333";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y + 40);
+    ctx.lineTo(CANVAS_WIDTH, GROUND_Y + 40);
+    ctx.stroke();
+
+    // Damien (black cat)
+    const damien = this.entityManager.getDamien();
+    ctx.fillStyle = "#1a1a1a";
+    ctx.fillRect(damien.x, damien.y, damien.width, damien.height);
+    // Eyes
+    ctx.fillStyle = "#4ade80";
+    ctx.fillRect(damien.x + 8, damien.y + 10, 6, 6);
+    ctx.fillRect(damien.x + 24, damien.y + 10, 6, 6);
+    // Ear triangles
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.moveTo(damien.x + 4, damien.y);
+    ctx.lineTo(damien.x + 12, damien.y - 8);
+    ctx.lineTo(damien.x + 16, damien.y);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(damien.x + 24, damien.y);
+    ctx.lineTo(damien.x + 28, damien.y - 8);
+    ctx.lineTo(damien.x + 36, damien.y);
+    ctx.fill();
+
+    // Obstacles
+    for (const obstacle of this.entityManager.getActiveObstacles()) {
+      ctx.fillStyle =
+        obstacle.type === "merch-box" ? "#6b7280" : "#9ca3af";
+      ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+      // Cross pattern on box
+      ctx.strokeStyle = "#4b5563";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(obstacle.x, obstacle.y);
+      ctx.lineTo(
+        obstacle.x + obstacle.width,
+        obstacle.y + obstacle.height,
+      );
+      ctx.moveTo(obstacle.x + obstacle.width, obstacle.y);
+      ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+      ctx.stroke();
+    }
+
+    // Collectibles
+    for (const collectible of this.entityManager.getActiveCollectibles()) {
+      if (collectible.collected) continue;
+      if (collectible.type === "coffee-bean") {
+        ctx.fillStyle = "#92400e";
+        ctx.beginPath();
+        ctx.ellipse(
+          collectible.x + 10,
+          collectible.y + 10,
+          8,
+          6,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+      } else {
+        // Sticker — rounded square
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.roundRect(collectible.x, collectible.y, 16, 16, 3);
+        ctx.fill();
+      }
+    }
+  }
+
   // ─── Getters ───────────────────────────────────────
 
   getState(): GameState {
@@ -201,6 +283,10 @@ export class GameEngine {
 
   getEntityManager(): EntityManager {
     return this.entityManager;
+  }
+
+  getConfig(): GameConfig {
+    return this.config;
   }
 
   // ─── Cleanup ───────────────────────────────────────

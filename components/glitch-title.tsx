@@ -30,9 +30,10 @@ const GLITCH_CHARS = "!@#$%^&*()_+-=[]{}|;:,.<>?/~`ABCDEFGHIJKLMNOPQRSTUVWXYZ012
 
 interface GlitchTitleProps {
   className?: string;
+  onClick?: () => void;
 }
 
-export function GlitchTitle({ className = "" }: GlitchTitleProps) {
+export function GlitchTitle({ className = "", onClick }: GlitchTitleProps) {
   const [displayWord, setDisplayWord] = useState(BASE_WORD);
   const [isGlitching, setIsGlitching] = useState(false);
   const [glitchIndices, setGlitchIndices] = useState<Set<number>>(new Set());
@@ -129,7 +130,23 @@ export function GlitchTitle({ className = "" }: GlitchTitleProps) {
   }, [triggerGlitch]);
 
   return (
-    <div className={`relative inline-block ${className}`}>
+    <div
+      className={`relative inline-block ${onClick ? "cursor-pointer" : ""} ${className}`}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? "Activar juego" : undefined}
+    >
       {/* Chromatic aberration layers */}
       <div className="relative">
         {/* Red channel offset */}
