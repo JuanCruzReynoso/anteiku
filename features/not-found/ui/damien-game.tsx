@@ -144,7 +144,7 @@ export function DamienGame({ isActive }: DamienGameProps) {
           <button
             onClick={handleStart}
             aria-label="Empezar juego"
-            className="w-full flex flex-col items-center justify-center gap-2 py-16 rounded-sm border border-border bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
+            className="w-full flex flex-col items-center justify-center gap-2 py-16 rounded-sm border border-transparent bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <p className="text-lg font-bold text-foreground">
               ¡Salvá a Damien!

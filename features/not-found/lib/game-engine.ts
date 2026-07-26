@@ -137,11 +137,7 @@ export class GameEngine {
 
     if (collected) {
       collected.collected = true;
-      const points =
-        collected.type === "coffee-bean"
-          ? SCORE_VALUES.COFFEE_BEAN
-          : SCORE_VALUES.STICKER;
-      this.score += points;
+      this.score += SCORE_VALUES.COFFEE_BEAN;
       this.callbacks.onScoreChange?.(this.score);
     }
 
@@ -190,10 +186,11 @@ export class GameEngine {
   render(ctx: CanvasRenderingContext2D): void {
     const { CANVAS_WIDTH, CANVAS_HEIGHT, GROUND_Y } = this.config;
 
-    // Clear
-    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    // Background — fill with #0a0a0a
+    ctx.fillStyle = "#0a0a0a";
+    ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-    // Ground line
+    // Ground line — thin line at GROUND_Y + 40
     ctx.strokeStyle = "#333";
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -201,13 +198,22 @@ export class GameEngine {
     ctx.lineTo(CANVAS_WIDTH, GROUND_Y + 40);
     ctx.stroke();
 
+    // Subtle dotted pattern on ground
+    ctx.fillStyle = "#222";
+    for (let x = 0; x < CANVAS_WIDTH; x += 16) {
+      ctx.fillRect(x, GROUND_Y + 44, 2, 2);
+    }
+
     // Damien (black cat)
     const damien = this.entityManager.getDamien();
+    // Body
     ctx.fillStyle = "#1a1a1a";
     ctx.fillRect(damien.x, damien.y, damien.width, damien.height);
-    // Eyes
-    ctx.fillStyle = "#4ade80";
+    // Left eye — yellow
+    ctx.fillStyle = "#fbbf24";
     ctx.fillRect(damien.x + 8, damien.y + 10, 6, 6);
+    // Right eye — cyan
+    ctx.fillStyle = "#22d3ee";
     ctx.fillRect(damien.x + 24, damien.y + 10, 6, 6);
     // Ear triangles
     ctx.fillStyle = "#1a1a1a";
@@ -224,46 +230,58 @@ export class GameEngine {
 
     // Obstacles
     for (const obstacle of this.entityManager.getActiveObstacles()) {
-      ctx.fillStyle =
-        obstacle.type === "merch-box" ? "#6b7280" : "#9ca3af";
-      ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-      // Cross pattern on box
-      ctx.strokeStyle = "#4b5563";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(obstacle.x, obstacle.y);
-      ctx.lineTo(
-        obstacle.x + obstacle.width,
-        obstacle.y + obstacle.height,
-      );
-      ctx.moveTo(obstacle.x + obstacle.width, obstacle.y);
-      ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
-      ctx.stroke();
+      if (obstacle.type === "coffee-bag") {
+        // Coffee bag — rectangle with red accent stripe at top
+        ctx.fillStyle = "#292524";
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+        // Red accent stripe
+        ctx.fillStyle = "#b91c1c";
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, 6);
+        // Label line
+        ctx.fillStyle = "#44403c";
+        ctx.fillRect(obstacle.x + 4, obstacle.y + 14, obstacle.width - 8, 2);
+      } else {
+        // Merch box — gray with cross pattern
+        ctx.fillStyle = "#6b7280";
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+        // Cross pattern
+        ctx.strokeStyle = "#4b5563";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(obstacle.x, obstacle.y);
+        ctx.lineTo(
+          obstacle.x + obstacle.width,
+          obstacle.y + obstacle.height,
+        );
+        ctx.moveTo(obstacle.x + obstacle.width, obstacle.y);
+        ctx.lineTo(obstacle.x, obstacle.y + obstacle.height);
+        ctx.stroke();
+      }
     }
 
-    // Collectibles
+    // Collectibles — coffee beans only
     for (const collectible of this.entityManager.getActiveCollectibles()) {
       if (collectible.collected) continue;
-      if (collectible.type === "coffee-bean") {
-        ctx.fillStyle = "#92400e";
-        ctx.beginPath();
-        ctx.ellipse(
-          collectible.x + 10,
-          collectible.y + 10,
-          8,
-          6,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-      } else {
-        // Sticker — rounded square
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath();
-        ctx.roundRect(collectible.x, collectible.y, 16, 16, 3);
-        ctx.fill();
-      }
+      // Coffee bean — ellipse with center line
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath();
+      ctx.ellipse(
+        collectible.x + 10,
+        collectible.y + 10,
+        8,
+        6,
+        0,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      // Center line (coffee bean crease)
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(collectible.x + 10, collectible.y + 4);
+      ctx.lineTo(collectible.x + 10, collectible.y + 16);
+      ctx.stroke();
     }
   }
 

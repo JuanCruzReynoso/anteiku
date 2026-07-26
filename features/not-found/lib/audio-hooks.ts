@@ -13,10 +13,10 @@ export function onJump(): void {
 
 /**
  * Play a sound when a collectible is picked up.
- * @param type — "coffee-bean" or "sticker"
+ * @param type — "coffee-bean"
  * @example Howler.play(`sfx-collect-${type}`);
  */
-export function onCollect(_type: "coffee-bean" | "sticker"): void {
+export function onCollect(_type: "coffee-bean"): void {
   // TODO: implement collect sound effect
 }
 

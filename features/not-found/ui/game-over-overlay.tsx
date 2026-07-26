@@ -30,7 +30,7 @@ export function GameOverOverlay({
         transition={{ duration: 0.3, delay: 0.1 }}
         className="flex flex-col items-center gap-3"
       >
-        <h2 className="text-xl font-bold text-foreground">Game Over</h2>
+        <h2 className="text-xl font-bold text-[#b91c1c]">Game Over</h2>
 
         <p className="text-2xl font-mono font-bold text-foreground">
           {finalScore}

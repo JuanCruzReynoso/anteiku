@@ -10,7 +10,7 @@ export function GameHUD() {
     <div className="flex items-center justify-between w-full px-1 py-2 text-xs font-mono">
       <div className="flex items-center gap-4">
         <span className="text-muted-foreground">
-          Puntos: <span className="text-foreground font-semibold">{score}</span>
+          Puntos: <span className="text-[#b91c1c] font-semibold">{score}</span>
         </span>
         <span className="text-muted-foreground">
           Record: <span className="text-foreground font-semibold">{highScore}</span>

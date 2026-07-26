@@ -79,7 +79,7 @@ export class EntityManager {
   }
 
   private createObstacle(): Obstacle {
-    const types: Obstacle["type"][] = ["merch-box", "tote-bag"];
+    const types: Obstacle["type"][] = ["coffee-bag", "merch-box"];
     return {
       id: this.nextId++,
       x: this.config.CANVAS_WIDTH + 50,
@@ -92,7 +92,6 @@ export class EntityManager {
   }
 
   private createCollectible(): Collectible {
-    const types: Collectible["type"][] = ["coffee-bean", "sticker"];
     return {
       id: this.nextId++,
       x: this.config.CANVAS_WIDTH + 50,
@@ -100,7 +99,7 @@ export class EntityManager {
       width: 20,
       height: 20,
       velocity: { x: -this.getCurrentSpeed(), y: 0 },
-      type: types[Math.floor(Math.random() * types.length)],
+      type: "coffee-bean",
       collected: false,
     };
   }

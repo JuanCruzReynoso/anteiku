@@ -26,11 +26,11 @@ export interface Cat extends Entity {
 }
 
 export interface Obstacle extends Entity {
-  type: "merch-box" | "tote-bag";
+  type: "coffee-bag" | "merch-box";
 }
 
 export interface Collectible extends Entity {
-  type: "coffee-bean" | "sticker";
+  type: "coffee-bean";
   collected: boolean;
 }
 
@@ -66,6 +66,5 @@ export const DEFAULT_CONFIG: GameConfig = {
 
 export const SCORE_VALUES = {
   COFFEE_BEAN: 10,
-  STICKER: 25,
   DISTANCE_PER_FRAME: 1,
 } as const;

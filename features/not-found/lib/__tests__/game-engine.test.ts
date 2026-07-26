@@ -179,30 +179,6 @@ describe("GameEngine", () => {
       }
     });
 
-    it("awards +25 for sticker collectible", () => {
-      engine.start();
-      const em = engine.getEntityManager();
-      const damien = em.getDamien();
-
-      runFrames(engine, 25);
-
-      const collectibles = em.getActiveCollectibles();
-      if (collectibles.length > 0) {
-        collectibles[0].x = damien.x;
-        collectibles[0].y = damien.y;
-        collectibles[0].type = "sticker";
-
-        const scoreBefore = engine.getScore();
-        engine.update();
-
-        expect(engine.getScore()).toBe(
-          scoreBefore +
-            SCORE_VALUES.DISTANCE_PER_FRAME +
-            SCORE_VALUES.STICKER,
-        );
-      }
-    });
-
     it("resets score to 0 on reset()", () => {
       engine.start();
       runFrames(engine, 50);

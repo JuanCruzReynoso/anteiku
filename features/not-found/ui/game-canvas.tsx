@@ -83,7 +83,7 @@ export function GameCanvas({ engine, isActive }: GameCanvasProps) {
   return (
     <canvas
       ref={canvasRef}
-      className="w-full rounded-sm border border-border"
+      className="w-full rounded-sm border border-transparent"
       style={{
         maxWidth: `${config.CANVAS_WIDTH}px`,
         aspectRatio: `${config.CANVAS_WIDTH} / ${config.CANVAS_HEIGHT}`,
