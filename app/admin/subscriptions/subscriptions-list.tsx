@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { PlanActions } from "./plan-actions-cell";
 import { CreatePlanButton } from "./create-plan-button";
 import { DataTable, type Column, type ActionConfig } from "@/components/admin/data-table";
+import { Pause, Play, X, Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -176,18 +177,20 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
   const [pendingAction, setPendingAction] = useState<{
     fn: () => Promise<{ success: boolean; error?: string }>;
     label: string;
+    loading: boolean;
   } | null>(null);
 
   const handleAction = async (
     fn: () => Promise<{ success: boolean; error?: string }>,
     label: string
   ) => {
-    setPendingAction({ fn, label });
+    setPendingAction({ fn, label, loading: false });
     setShowConfirm(true);
   };
 
   const confirmAction = async () => {
     if (!pendingAction) return;
+    setPendingAction((prev) => (prev ? { ...prev, loading: true } : prev));
     const result = await pendingAction.fn();
     if (result.success) {
       toast.success(
@@ -210,7 +213,7 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
   if (status === "cancelled") return null;
 
   return (
-    <div className="flex gap-2 justify-end">
+    <div className="flex items-center justify-end gap-1">
       {status === "active" && (
         <button
           onClick={() =>
@@ -219,9 +222,10 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
               "Pausar"
             )
           }
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="p-1.5 rounded hover:bg-muted transition-colors"
+          title="Pausar"
         >
-          Pausar
+          <Pause className="size-4" />
         </button>
       )}
       {status === "paused" && (
@@ -232,9 +236,10 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
               "Reanudar"
             )
           }
-          className="text-sm text-muted-foreground hover:text-foreground"
+          className="p-1.5 rounded hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400 transition-colors"
+          title="Reanudar"
         >
-          Reanudar
+          <Play className="size-4" />
         </button>
       )}
       <button
@@ -244,9 +249,10 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
             "Cancelar"
           )
         }
-        className="text-sm text-destructive hover:text-destructive/80"
+        className="p-1.5 rounded hover:bg-destructive/10 text-destructive transition-colors"
+        title="Cancelar"
       >
-        Cancelar
+        <X className="size-4" />
       </button>
 
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
@@ -265,7 +271,8 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
             <AlertDialogCancel onClick={() => setPendingAction(null)}>
               No, mantener
             </AlertDialogCancel>
-            <AlertDialogAction onClick={confirmAction}>
+            <AlertDialogAction onClick={confirmAction} disabled={pendingAction?.loading}>
+              {pendingAction?.loading && <Loader2 className="size-4 animate-spin mr-2" />}
               {pendingAction?.label ?? "Confirmar"}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -276,7 +283,7 @@ function SubscriptionActions({ subscription }: { subscription: ActiveSubRow }) {
 }
 
 const subActions: ActionConfig<ActiveSubRow> = {
-  type: "text-buttons",
+  type: "icon-buttons",
   component: ({ row }) => <SubscriptionActions subscription={row} />,
 };
 

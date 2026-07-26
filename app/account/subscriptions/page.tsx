@@ -7,6 +7,7 @@ import {
   type UserSubscription,
 } from "@/features/account/lib/subscription-actions";
 import { SubscriptionCard } from "@/features/account/ui/subscription-card";
+import { MascotDamien } from "@/components/mascot";
 
 export default function AccountSubscriptionsPage() {
   const [subscriptions, setSubscriptions] = useState<UserSubscription[]>([]);
@@ -41,6 +42,7 @@ export default function AccountSubscriptionsPage() {
       <div className="space-y-8">
         <h2 className="text-xl font-semibold">Suscripciones</h2>
         <div className="bg-muted p-10 text-center space-y-4">
+          <MascotDamien pose="shrugging" size="md" ariaLabel="No tenés suscripciones" />
           <p className="text-muted-foreground">
             No tenés suscripciones activas.
           </p>

@@ -1,6 +1,7 @@
 import { getActiveSubscriptionPlans } from "@/features/account/lib/subscription-actions";
 import { formatPrice } from "@/lib/utils";
 import { SubscribeButton } from "@/features/account/ui/subscribe-button";
+import { MascotDamien } from "@/components/mascot";
 
 export default async function SubscriptionsPage() {
   const plans = await getActiveSubscriptionPlans();
@@ -18,7 +19,8 @@ export default async function SubscriptionsPage() {
         </div>
 
         {plans.length === 0 ? (
-          <div className="bg-muted p-10 text-center">
+          <div className="bg-muted p-10 text-center space-y-4">
+            <MascotDamien pose="shrugging" size="md" ariaLabel="No hay planes disponibles" />
             <p className="text-muted-foreground">
               No hay planes disponibles en este momento.
             </p>

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { formatPrice } from "@/lib/utils";
 import { deleteShipmentMethod } from "@/features/admin/lib/shipment-actions";
 import { ShipmentForm } from "@/features/admin/ui/shipment-form";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -61,20 +62,24 @@ export function ShipmentActions({ method }: ShipmentActionsProps) {
   };
 
   return (
-    <div className="flex gap-2 justify-end">
+    <div className="flex items-center justify-end gap-1">
       <button
         onClick={() => setIsEditing(true)}
-        className="text-sm text-muted-foreground hover:text-foreground"
+        className="p-1.5 rounded hover:bg-muted transition-colors"
+        title="Editar"
       >
-        Editar
+        <Pencil className="size-4" />
       </button>
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <button className="text-sm text-destructive hover:text-destructive/80" />
+            <button
+              className="p-1.5 rounded hover:bg-destructive/10 text-destructive transition-colors"
+              title="Eliminar"
+            />
           }
         >
-          Eliminar
+          <Trash2 className="size-4" />
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

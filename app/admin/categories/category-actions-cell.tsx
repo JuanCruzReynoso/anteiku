@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { deleteCategory } from "@/features/admin/lib/category-actions";
 import { CategoryForm } from "@/features/admin/ui/category-form";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -63,20 +64,24 @@ export function CategoryActions({ category }: CategoryActionsProps) {
   };
 
   return (
-    <div className="flex items-center justify-end gap-2">
+    <div className="flex items-center justify-end gap-1">
       <button
         onClick={() => setIsEditing(true)}
-        className="text-sm text-muted-foreground hover:text-foreground"
+        className="p-1.5 rounded hover:bg-muted transition-colors"
+        title="Editar"
       >
-        Editar
+        <Pencil className="size-4" />
       </button>
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <button className="text-sm text-destructive hover:text-destructive/80" />
+            <button
+              className="p-1.5 rounded hover:bg-destructive/10 text-destructive transition-colors"
+              title="Eliminar"
+            />
           }
         >
-          Eliminar
+          <Trash2 className="size-4" />
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

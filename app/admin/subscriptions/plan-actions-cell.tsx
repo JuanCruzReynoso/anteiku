@@ -9,6 +9,7 @@ import {
   getPlanSubscriberCount,
 } from "@/features/admin/lib/subscription-actions";
 import { SubscriptionPlanForm } from "@/features/admin/ui/subscription-form";
+import { Pencil, Eye, EyeOff, Trash2, Loader2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -107,30 +108,33 @@ export function PlanActions({ plan }: PlanActionsProps) {
   };
 
   return (
-    <div className="flex gap-2 justify-end items-center">
+    <div className="flex items-center justify-end gap-1">
       {/* Toggle active/inactive */}
       <button
         onClick={handleToggleClick}
-        className={`text-xs px-2 py-1 rounded ${
+        className={`p-1.5 rounded transition-colors ${
           plan.active
-            ? "bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400"
-            : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-900/30 dark:text-gray-400"
+            ? "hover:bg-green-100 dark:hover:bg-green-900/30 text-green-600 dark:text-green-400"
+            : "hover:bg-orange-100 dark:hover:bg-orange-900/30 text-orange-600 dark:text-orange-400"
         }`}
+        title={plan.active ? "Desactivar plan" : "Activar plan"}
       >
-        {plan.active ? "Activo" : "Inactivo"}
+        {plan.active ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
 
       <button
         onClick={() => setIsEditing(true)}
-        className="text-sm text-muted-foreground hover:text-foreground"
+        className="p-1.5 rounded hover:bg-muted transition-colors"
+        title="Editar"
       >
-        Editar
+        <Pencil className="size-4" />
       </button>
       <button
         onClick={handleDeleteClick}
-        className="text-sm text-destructive hover:text-destructive/80"
+        className="p-1.5 rounded hover:bg-destructive/10 text-destructive transition-colors"
+        title="Eliminar"
       >
-        Eliminar
+        <Trash2 className="size-4" />
       </button>
 
       {/* Toggle confirmation dialog */}

@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 
 type Order = {
   id: string;
@@ -80,9 +80,18 @@ const columns: Column<Order>[] = [
 ];
 
 const actions: ActionConfig<Order> = {
-  type: "link",
-  href: (row) => `/admin/orders/${row.id}`,
-  label: "Ver detalle",
+  type: "icon-buttons",
+  component: ({ row }) => (
+    <div className="flex items-center justify-end gap-1">
+      <a
+        href={`/admin/orders/${row.id}`}
+        className="p-1.5 rounded hover:bg-muted transition-colors"
+        title="Ver detalle"
+      >
+        <Eye className="size-4" />
+      </a>
+    </div>
+  ),
 };
 
 export function OrdersList({

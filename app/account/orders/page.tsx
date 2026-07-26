@@ -4,6 +4,7 @@ import { orders, orderItems, variants, products } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { formatPrice } from "@/lib/utils";
 import { ORDER_STATUS_LABELS } from "@/lib/status-labels";
+import { MascotDamien } from "@/components/mascot";
 
 export default async function AccountOrdersPage() {
   const session = await auth();
@@ -43,7 +44,8 @@ export default async function AccountOrdersPage() {
     return (
       <div className="space-y-8">
         <h2 className="text-xl font-semibold">Pedidos</h2>
-        <div className="bg-muted p-10 text-center">
+        <div className="bg-muted p-10 text-center space-y-4">
+          <MascotDamien pose="bored" size="md" ariaLabel="No tenés pedidos todavía" />
           <p className="text-muted-foreground">
             No tenés pedidos todavía.
           </p>
