@@ -94,6 +94,17 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Damien mascot eye colors */
+:root {
+  --mascot-eye-primary: #facc15;
+  --mascot-eye-secondary: #22d3ee;
+}
+
+.dark {
+  --mascot-eye-primary: #fbbf24;
+  --mascot-eye-secondary: #06b6d4;
+}
+
 /* Kill all default border colors — we don't use decorative borders */
 * {
   border-color: transparent;
