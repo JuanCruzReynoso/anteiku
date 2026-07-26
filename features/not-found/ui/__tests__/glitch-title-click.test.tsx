@@ -25,13 +25,15 @@ describe("GlitchTitle", () => {
 
   it("renders without onClick (backward compatible)", () => {
     render(<GlitchTitle />);
-    expect(screen.getByText("ANTEIKU")).toBeInTheDocument();
+    const chars = screen.getAllByText(/^[A-Z]$/);
+    expect(chars).toHaveLength(7); // A-N-T-E-I-K-U
+    expect(chars[0].closest("[class*='inline-block']")).toBeInTheDocument();
   });
 
   it("renders with className prop", () => {
     render(<GlitchTitle className="text-4xl" />);
-    const el = screen.getByText("ANTEIKU");
-    expect(el.closest("[class*='text-4xl']")).toBeInTheDocument();
+    const chars = screen.getAllByText(/^[A-Z]$/);
+    expect(chars[0].closest("[class*='text-4xl']")).toBeInTheDocument();
   });
 
   it("renders as button role when onClick is provided", () => {
@@ -89,7 +91,8 @@ describe("GlitchTitle", () => {
 
   it("does not have tabIndex without onClick", () => {
     render(<GlitchTitle />);
-    const el = screen.getByText("ANTEIKU").closest("[class*='inline-block']");
-    expect(el).not.toHaveAttribute("tabindex");
+    const chars = screen.getAllByText(/^[A-Z]$/);
+    const container = chars[0].closest("[class*='inline-block']");
+    expect(container).not.toHaveAttribute("tabindex");
   });
 });
