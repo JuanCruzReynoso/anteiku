@@ -7,6 +7,7 @@ interface GameOverOverlayProps {
   highScore: number;
   isNewRecord: boolean;
   onRestart: () => void;
+  restartRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
 export function GameOverOverlay({
@@ -14,6 +15,7 @@ export function GameOverOverlay({
   highScore,
   isNewRecord,
   onRestart,
+  restartRef,
 }: GameOverOverlayProps) {
   return (
     <motion.div
@@ -50,6 +52,7 @@ export function GameOverOverlay({
         </p>
 
         <button
+          ref={restartRef}
           onClick={onRestart}
           className="mt-2 inline-flex h-10 items-center justify-center rounded-full bg-foreground px-8 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >

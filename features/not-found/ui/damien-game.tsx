@@ -4,11 +4,12 @@ import { useRef, useEffect, useCallback, useState } from "react";
 import { GameEngine } from "../lib/game-engine";
 import { InputHandler } from "../lib/input-handler";
 import { useGameStore } from "../lib/game-store";
+import { useReducedMotion } from "../lib/use-reduced-motion";
 import { GameCanvas } from "./game-canvas";
 import { GameHUD } from "./game-hud";
 import { GameOverOverlay } from "./game-over-overlay";
 
-type GamePhase = "idle" | "playing" | "game-over";
+type GamePhase = "idle" | "playing" | "game-over" | "paused";
 
 interface DamienGameProps {
   isActive: boolean;
@@ -17,8 +18,10 @@ interface DamienGameProps {
 export function DamienGame({ isActive }: DamienGameProps) {
   const engineRef = useRef<GameEngine | null>(null);
   const inputRef = useRef<InputHandler | null>(null);
+  const restartButtonRef = useRef<HTMLButtonElement>(null);
   const [phase, setPhase] = useState<GamePhase>("idle");
   const [finalScore, setFinalScore] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const setScore = useGameStore((s) => s.setScore);
   const resetScore = useGameStore((s) => s.resetScore);
@@ -66,6 +69,17 @@ export function DamienGame({ isActive }: DamienGameProps) {
     };
   }, [isActive, resetScore, setScore, updateHighScore]);
 
+  // T23: Pause game when prefers-reduced-motion is set
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine || !prefersReducedMotion) return;
+
+    if (phase === "playing") {
+      engine.stop();
+      setPhase("paused");
+    }
+  }, [prefersReducedMotion, phase]);
+
   const handleStart = useCallback(() => {
     const engine = engineRef.current;
     if (!engine || phase !== "idle") return;
@@ -100,6 +114,9 @@ export function DamienGame({ isActive }: DamienGameProps) {
   useEffect(() => {
     if (!isActive || phase !== "game-over") return;
 
+    // T22: Focus the restart button when game ends
+    restartButtonRef.current?.focus();
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.code === "Space" || e.code === "Enter") {
         e.preventDefault();
@@ -116,12 +133,17 @@ export function DamienGame({ isActive }: DamienGameProps) {
   const isNewRecord = phase === "game-over" && finalScore > 0 && finalScore >= highScore;
 
   return (
-    <div className="w-full max-w-[800px] mx-auto animate-fade-in">
+    <div
+      role="application"
+      aria-label="Damien Runner - Mini juego"
+      className="w-full max-w-[800px] mx-auto animate-fade-in"
+    >
       <div className="relative">
         {/* Idle state — click to start */}
         {phase === "idle" && (
           <button
             onClick={handleStart}
+            aria-label="Empezar juego"
             className="w-full flex flex-col items-center justify-center gap-2 py-16 rounded-sm border border-border bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
           >
             <p className="text-lg font-bold text-foreground">
@@ -144,12 +166,17 @@ export function DamienGame({ isActive }: DamienGameProps) {
               isActive={phase === "playing"}
             />
             <GameHUD />
+            {/* T22: aria-live for score announcements */}
+            <div aria-live="polite" className="sr-only">
+              Puntos: {finalScore > 0 ? finalScore : ""}
+            </div>
             {phase === "game-over" && (
               <GameOverOverlay
                 finalScore={finalScore}
                 highScore={highScore}
                 isNewRecord={isNewRecord}
                 onRestart={handleRestart}
+                restartRef={restartButtonRef}
               />
             )}
           </>

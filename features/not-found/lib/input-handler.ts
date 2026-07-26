@@ -6,6 +6,14 @@ export interface InputCallbacks {
   onRelease: () => void;
 }
 
+// ─── Debounce ────────────────────────────────────────────
+
+/**
+ * Minimum milliseconds between two consecutive jump/duck actions.
+ * Prevents physics glitches from rapid or chattered key events.
+ */
+const INPUT_DEBOUNCE_MS = 50;
+
 // ─── InputHandler ──────────────────────────────────────
 
 export class InputHandler {
@@ -15,7 +23,8 @@ export class InputHandler {
   private boundTouchStart: (e: TouchEvent) => void;
   private boundTouchEnd: (e: TouchEvent) => void;
   private attached = false;
-  private attachedTarget: EventSource | null = null;
+  private attachedTarget: EventTarget | null = null;
+  private lastActionTime = 0;
 
   constructor(callbacks: InputCallbacks) {
     this.callbacks = callbacks;
@@ -23,6 +32,17 @@ export class InputHandler {
     this.boundKeyUp = this.handleKeyUp.bind(this);
     this.boundTouchStart = this.handleTouchStart.bind(this);
     this.boundTouchEnd = this.handleTouchEnd.bind(this);
+  }
+
+  /**
+   * Returns true if enough time has elapsed since the last action.
+   * Used to debounce jump/duck to avoid physics glitches from rapid input.
+   */
+  private canAct(): boolean {
+    const now = Date.now();
+    if (now - this.lastActionTime < INPUT_DEBOUNCE_MS) return false;
+    this.lastActionTime = now;
+    return true;
   }
 
   // ─── Keyboard ───────────────────────────────────────
@@ -34,11 +54,11 @@ export class InputHandler {
       case "Space":
       case "ArrowUp":
         e.preventDefault();
-        this.callbacks.onJump();
+        if (this.canAct()) this.callbacks.onJump();
         break;
       case "ArrowDown":
         e.preventDefault();
-        this.callbacks.onDuck();
+        if (this.canAct()) this.callbacks.onDuck();
         break;
     }
   }
@@ -59,9 +79,9 @@ export class InputHandler {
     const screenWidth = window.innerWidth;
 
     if (touch.clientX < screenWidth / 2) {
-      this.callbacks.onJump();
+      if (this.canAct()) this.callbacks.onJump();
     } else {
-      this.callbacks.onDuck();
+      if (this.canAct()) this.callbacks.onDuck();
     }
   }
 
@@ -71,22 +91,22 @@ export class InputHandler {
 
   // ─── Lifecycle ──────────────────────────────────────
 
-  attach(target: EventSource = globalThis): void {
+  attach(target: EventTarget = globalThis): void {
     if (this.attached) return;
     this.attached = true;
     this.attachedTarget = target;
 
     target.addEventListener("keydown", this.boundKeyDown as EventListener);
     target.addEventListener("keyup", this.boundKeyUp as EventListener);
-    target.addEventListener("touchstart", this.boundTouchStart, {
+    target.addEventListener("touchstart", this.boundTouchStart as EventListener, {
       passive: false,
     });
-    target.addEventListener("touchend", this.boundTouchEnd, {
+    target.addEventListener("touchend", this.boundTouchEnd as EventListener, {
       passive: false,
     });
   }
 
-  detach(target?: EventSource): void {
+  detach(target?: EventTarget): void {
     if (!this.attached) return;
     const effectiveTarget = target ?? this.attachedTarget ?? globalThis;
     this.attached = false;
@@ -94,8 +114,8 @@ export class InputHandler {
 
     effectiveTarget.removeEventListener("keydown", this.boundKeyDown as EventListener);
     effectiveTarget.removeEventListener("keyup", this.boundKeyUp as EventListener);
-    effectiveTarget.removeEventListener("touchstart", this.boundTouchStart);
-    effectiveTarget.removeEventListener("touchend", this.boundTouchEnd);
+    effectiveTarget.removeEventListener("touchstart", this.boundTouchStart as EventListener);
+    effectiveTarget.removeEventListener("touchend", this.boundTouchEnd as EventListener);
   }
 
   destroy(): void {

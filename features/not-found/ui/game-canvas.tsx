@@ -68,7 +68,14 @@ export function GameCanvas({ engine, isActive }: GameCanvasProps) {
     });
     observer.observe(canvas);
 
-    return () => observer.disconnect();
+    // T25: Resize canvas on orientation change
+    const handleOrientation = () => setupCanvas();
+    window.addEventListener("orientationchange", handleOrientation);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("orientationchange", handleOrientation);
+    };
   }, [isActive, setupCanvas]);
 
   const config = getConfig();
