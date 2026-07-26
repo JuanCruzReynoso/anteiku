@@ -134,9 +134,11 @@ describe("DamienGame", () => {
       ).toBeInTheDocument();
     });
 
-    it("renders back-to-shop link", () => {
+    it("does not render shop link (moved to parent not-found.tsx)", () => {
       render(<DamienGame isActive={true} />);
-      expect(screen.getByText("← Volver a la tienda")).toBeInTheDocument();
+      expect(
+        screen.queryByText("← Volver a la tienda"),
+      ).not.toBeInTheDocument();
     });
 
     it("renders controls hint in idle state", () => {

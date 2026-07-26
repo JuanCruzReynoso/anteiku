@@ -20,10 +20,12 @@ export default function NotFound() {
         </p>
 
         {/* GlitchTitle — clickable to activate game */}
-        <GlitchTitle
-          className="text-5xl sm:text-6xl font-bold cursor-pointer select-none"
-          onClick={handleActivate}
-        />
+        <div className="group cursor-pointer" onClick={handleActivate}>
+          <GlitchTitle className="text-5xl sm:text-6xl font-bold select-none group-hover:opacity-80 transition-opacity" />
+          <p className="text-xs text-muted-foreground mt-2 text-center opacity-60 group-hover:opacity-100 transition-opacity">
+            tocá para jugar
+          </p>
+        </div>
 
         <p className="text-muted-foreground text-center max-w-sm text-sm leading-relaxed">
           La página que buscás no existe. Pero podemos divertirnos un rato.
@@ -32,15 +34,13 @@ export default function NotFound() {
         {/* Game area */}
         <DamienGame isActive={gameActive} />
 
-        {/* Fallback link — always visible */}
-        {!gameActive && (
-          <a
-            href="/shop"
-            className="mt-2 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-10 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors"
-          >
-            Volver a la tienda
-          </a>
-        )}
+        {/* Always-visible shop link */}
+        <a
+          href="/shop"
+          className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-foreground px-10 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors"
+        >
+          Volver a la tienda
+        </a>
       </div>
     </div>
   );

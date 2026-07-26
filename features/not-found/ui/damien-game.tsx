@@ -27,6 +27,7 @@ export function DamienGame({ isActive }: DamienGameProps) {
   const resetScore = useGameStore((s) => s.resetScore);
   const updateHighScore = useGameStore((s) => s.updateHighScore);
   const highScore = useGameStore((s) => s.highScore);
+  const currentScore = useGameStore((s) => s.score);
 
   // Initialize engine when activated
   useEffect(() => {
@@ -95,6 +96,12 @@ export function DamienGame({ isActive }: DamienGameProps) {
     setPhase("idle");
   }, [resetScore]);
 
+  const handleResume = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine || phase !== "paused") return;
+    engine.start();
+  }, [phase]);
+
   // Space/Enter to start from idle
   useEffect(() => {
     if (!isActive || phase !== "idle") return;
@@ -144,7 +151,7 @@ export function DamienGame({ isActive }: DamienGameProps) {
           <button
             onClick={handleStart}
             aria-label="Empezar juego"
-            className="w-full flex flex-col items-center justify-center gap-2 py-16 rounded-sm border border-transparent bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
+            className="w-full flex flex-col items-center justify-center gap-2 py-16 rounded-sm border border-transparent bg-muted/30 hover:bg-muted/50 hover:scale-[1.02] transition-all cursor-pointer"
           >
             <p className="text-lg font-bold text-foreground">
               ¡Salvá a Damien!
@@ -158,6 +165,21 @@ export function DamienGame({ isActive }: DamienGameProps) {
           </button>
         )}
 
+        {/* Paused state overlay */}
+        {phase === "paused" && (
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-background/60 z-10 cursor-pointer"
+            onClick={handleResume}
+            role="button"
+            aria-label="Continuar juego"
+          >
+            <div className="text-center">
+              <p className="text-lg font-bold text-foreground">Pausado</p>
+              <p className="text-sm text-muted-foreground">Tocá para continuar</p>
+            </div>
+          </div>
+        )}
+
         {/* Playing / Game Over */}
         {(phase === "playing" || phase === "game-over") && (
           <>
@@ -168,7 +190,8 @@ export function DamienGame({ isActive }: DamienGameProps) {
             <GameHUD />
             {/* T22: aria-live for score announcements */}
             <div aria-live="polite" className="sr-only">
-              Puntos: {finalScore > 0 ? finalScore : ""}
+              {phase === "playing" && `Puntos: ${currentScore}`}
+              {phase === "game-over" && `Juego terminado. Puntos: ${finalScore}`}
             </div>
             {phase === "game-over" && (
               <GameOverOverlay
@@ -182,13 +205,6 @@ export function DamienGame({ isActive }: DamienGameProps) {
           </>
         )}
       </div>
-
-      <a
-        href="/shop"
-        className="mt-4 inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        ← Volver a la tienda
-      </a>
     </div>
   );
 }

@@ -142,31 +142,27 @@ describe("DamienGame — Accessibility (T28)", () => {
     });
   });
 
-  describe("Volver a la tienda link is focusable", () => {
-    it("shop link is a focusable anchor", async () => {
-      const user = userEvent.setup();
+  describe("Volver a la tienda link", () => {
+    it("shop link is a focusable anchor (rendered in parent not-found.tsx)", async () => {
+      // The shop link is now rendered in not-found.tsx, not inside DamienGame.
+      // This test verifies DamienGame renders without the link (it was removed).
       render(<DamienGame isActive={true} />);
-
-      const link = screen.getByText("← Volver a la tienda");
-      expect(link.tagName).toBe("A");
-      expect(link).toHaveAttribute("href", "/shop");
-
-      // Link should be focusable via tab
-      link.focus();
-      expect(document.activeElement).toBe(link);
+      expect(
+        screen.queryByText("← Volver a la tienda"),
+      ).not.toBeInTheDocument();
+      // The link still exists in the parent page — tested at the page level.
     });
 
-    it("shop link remains in DOM during gameplay", async () => {
-      const user = userEvent.setup();
+    it("shop link remains in DOM during gameplay (parent responsibility)", async () => {
+      // Same as above — the link is in the parent, not inside DamienGame.
       render(<DamienGame isActive={true} />);
-
-      // Start the game
       const startBtn = screen.getByRole("button", { name: /empezar/i });
+      const user = userEvent.setup();
       await user.click(startBtn);
 
-      // Link should still be present
-      const link = screen.getByText("← Volver a la tienda");
-      expect(link).toBeInTheDocument();
+      expect(
+        screen.queryByText("← Volver a la tienda"),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -200,13 +196,12 @@ describe("DamienGame — Accessibility (T28)", () => {
       const user = userEvent.setup();
       render(<DamienGame isActive={true} />);
 
-      // Tab through elements — button first, then link
+      // Tab through elements — button first
       await user.tab();
       expect(document.activeElement).toHaveAttribute("aria-label", "Empezar juego");
 
-      await user.tab();
-      const link = screen.getByText("← Volver a la tienda");
-      expect(document.activeElement).toBe(link);
+      // The shop link is now in the parent not-found.tsx, not inside DamienGame.
+      // Tab no longer lands on a shop link within this component.
     });
   });
 

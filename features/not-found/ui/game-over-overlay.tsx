@@ -58,6 +58,17 @@ export function GameOverOverlay({
         >
           Jugar de nuevo
         </button>
+
+        <p className="text-xs text-muted-foreground mt-1">
+          Espacio para reiniciar
+        </p>
+
+        <a
+          href="/shop"
+          className="mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+        >
+          Volver a la tienda
+        </a>
       </motion.div>
     </motion.div>
   );

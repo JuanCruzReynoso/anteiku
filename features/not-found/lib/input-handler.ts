@@ -74,7 +74,6 @@ export class InputHandler {
   // ─── Touch ──────────────────────────────────────────
 
   private handleTouchStart(e: TouchEvent): void {
-    e.preventDefault();
     const touch = e.touches[0];
     const screenWidth = window.innerWidth;
 
