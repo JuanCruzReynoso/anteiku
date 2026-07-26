@@ -5,6 +5,7 @@ import { searchProducts } from "@/features/product/lib/queries";
 import { SEARCH_RESULTS_LIMIT } from "@/lib/config";
 import { ProductCard } from "@/features/product/ui/product-card";
 import { SearchInput } from "@/features/shop/ui/search-input";
+import { MascotDamien } from "@/components/mascot";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -128,7 +129,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-32 text-muted-foreground">
+        <div className="flex flex-col items-center gap-4 py-32 text-center text-muted-foreground">
+          <MascotDamien pose="thinking" size="md" />
           <p>
             {searchQuery
               ? `No se encontraron productos para "${searchQuery}".`

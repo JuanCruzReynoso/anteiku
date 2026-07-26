@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle } from "lucide-react";
+import { MascotDamien } from "@/components/mascot";
 
 function ConfirmationContent() {
   const searchParams = useSearchParams();
@@ -13,7 +13,7 @@ function ConfirmationContent() {
     <div className="container mx-auto px-6 md:px-8 py-32 text-center">
       <div className="max-w-md mx-auto space-y-8">
         <div className="flex justify-center">
-          <CheckCircle className="h-14 w-14 text-primary" />
+          <MascotDamien pose="celebrating" size="lg" animated />
         </div>
 
         <div className="space-y-4">

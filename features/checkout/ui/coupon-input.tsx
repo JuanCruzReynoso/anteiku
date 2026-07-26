@@ -7,6 +7,7 @@ import { formatPrice } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { MascotDamien } from "@/components/mascot";
 
 interface CouponInputProps {
   subtotal: number;
@@ -41,6 +42,7 @@ export function CouponInput({
       if (result.valid && result.discount) {
         onCouponApplied(result.discount);
         toast.success("Cupón aplicado", {
+          icon: <MascotDamien pose="happy" size="xs" />,
           description: result.discount.type === "percentage"
             ? `${result.discount.value}% de descuento`
             : result.discount.type === "fixed"

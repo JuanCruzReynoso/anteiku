@@ -8,7 +8,7 @@ import { ROLE_LABELS } from "@/lib/status-labels";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 
 type CustomerRow = {
   id: string;
@@ -62,9 +62,18 @@ const columns: Column<CustomerRow>[] = [
 ];
 
 const actions: ActionConfig<CustomerRow> = {
-  type: "link",
-  href: (row) => `/admin/customers/${row.id}`,
-  label: "Ver perfil",
+  type: "icon-buttons",
+  component: ({ row }) => (
+    <div className="flex items-center justify-end gap-1">
+      <a
+        href={`/admin/customers/${row.id}`}
+        className="p-1.5 rounded hover:bg-muted transition-colors"
+        title="Ver perfil"
+      >
+        <Eye className="size-4" />
+      </a>
+    </div>
+  ),
 };
 
 export function CustomersList({
