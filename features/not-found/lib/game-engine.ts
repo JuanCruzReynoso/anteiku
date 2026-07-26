@@ -1,0 +1,217 @@
+import type { Cat, GameConfig, GameState } from "./types";
+import { DEFAULT_CONFIG, SCORE_VALUES } from "./types";
+import { EntityManager } from "./entity-manager";
+import { CollisionDetector } from "./collision-detector";
+
+// ─── Callbacks ──────────────────────────────────────────
+
+export interface GameEngineCallbacks {
+  onStateChange?: (state: GameState) => void;
+  onScoreChange?: (score: number) => void;
+  onGameOver?: (finalScore: number) => void;
+}
+
+// ─── Injectable Dependencies ────────────────────────────
+
+export interface GameEngineDeps {
+  requestFrame?: (cb: (time: number) => void) => number;
+  cancelFrame?: (id: number) => void;
+}
+
+// ─── GameEngine ─────────────────────────────────────────
+
+export class GameEngine {
+  private config: GameConfig;
+  private callbacks: GameEngineCallbacks;
+  private entityManager: EntityManager;
+  private state: GameState = "idle";
+  private score = 0;
+  private lastTime = 0;
+  private animationFrameId = 0;
+  private running = false;
+
+  // FPS capping: 60fps target
+  private readonly FRAME_DURATION = 1000 / 60;
+
+  // Injectable animation frame functions (for testing without rAF)
+  private raf: (cb: (time: number) => void) => number;
+  private caf: (id: number) => void;
+
+  // Bound handler for cleanup
+  private boundVisibilityHandler: () => void;
+
+  constructor(
+    config: Partial<GameConfig> = {},
+    callbacks: GameEngineCallbacks = {},
+    deps: GameEngineDeps = {},
+  ) {
+    this.config = { ...DEFAULT_CONFIG, ...config };
+    this.callbacks = callbacks;
+    this.entityManager = new EntityManager(this.config);
+
+    // Default to setTimeout fallback when rAF is unavailable (Node.js tests)
+    this.raf =
+      deps.requestFrame ??
+      ((cb) => setTimeout(() => cb(Date.now()), 0) as unknown as number);
+    this.caf = deps.cancelFrame ?? ((id) => clearTimeout(id));
+
+    this.boundVisibilityHandler = this.handleVisibilityChange.bind(this);
+
+    if (typeof document !== "undefined") {
+      document.addEventListener(
+        "visibilitychange",
+        this.boundVisibilityHandler,
+      );
+    }
+  }
+
+  // ─── State Machine ─────────────────────────────────
+
+  private setState(newState: GameState): void {
+    if (this.state === newState) return;
+    this.state = newState;
+    this.callbacks.onStateChange?.(newState);
+  }
+
+  start(): void {
+    if (this.state === "playing") return;
+
+    this.setState("playing");
+
+    if (!this.running) {
+      this.running = true;
+      this.lastTime = Date.now();
+      this.animationFrameId = this.raf(this.loop);
+    }
+  }
+
+  stop(): void {
+    this.running = false;
+    if (this.animationFrameId) {
+      this.caf(this.animationFrameId);
+      this.animationFrameId = 0;
+    }
+  }
+
+  reset(): void {
+    this.stop();
+    this.score = 0;
+    this.entityManager.reset();
+    this.setState("idle");
+  }
+
+  // ─── Game Loop ─────────────────────────────────────
+
+  private loop = (timestamp: number): void => {
+    if (!this.running) return;
+
+    const dt = timestamp - this.lastTime;
+
+    if (dt >= this.FRAME_DURATION) {
+      this.lastTime = timestamp - (dt % this.FRAME_DURATION);
+      this.update();
+    }
+
+    this.animationFrameId = this.raf(this.loop);
+  };
+
+  // ─── Core Update (public for testing) ──────────────
+
+  update(): void {
+    if (this.state !== "playing") return;
+
+    // Step 1: Move entities, spawn, apply physics
+    this.entityManager.update();
+
+    // Step 2: Distance score — +1 per frame
+    this.score += SCORE_VALUES.DISTANCE_PER_FRAME;
+    this.callbacks.onScoreChange?.(this.score);
+
+    // Step 3: Collectible detection
+    const damien = this.entityManager.getDamien();
+    const collected = CollisionDetector.checkCollection(
+      damien,
+      this.entityManager.getActiveCollectibles(),
+      5, // forgiving margin
+    );
+
+    if (collected) {
+      collected.collected = true;
+      const points =
+        collected.type === "coffee-bean"
+          ? SCORE_VALUES.COFFEE_BEAN
+          : SCORE_VALUES.STICKER;
+      this.score += points;
+      this.callbacks.onScoreChange?.(this.score);
+    }
+
+    // Step 4: Obstacle collision → game over
+    for (const obstacle of this.entityManager.getActiveObstacles()) {
+      if (CollisionDetector.checkAABB(damien, obstacle, 5)) {
+        this.stop();
+        this.setState("game-over");
+        this.callbacks.onGameOver?.(this.score);
+        return;
+      }
+    }
+  }
+
+  // ─── Input Delegation ──────────────────────────────
+
+  jump(): void {
+    if (this.state !== "playing") return;
+    this.entityManager.jump();
+  }
+
+  duck(): void {
+    if (this.state !== "playing") return;
+    this.entityManager.duck();
+  }
+
+  release(): void {
+    this.entityManager.release();
+  }
+
+  // ─── Visibility (pause on tab blur) ────────────────
+
+  private handleVisibilityChange(): void {
+    if (typeof document === "undefined") return;
+
+    if (document.hidden && this.state === "playing") {
+      this.stop();
+      this.setState("paused");
+    } else if (!document.hidden && this.state === "paused") {
+      this.start();
+    }
+  }
+
+  // ─── Getters ───────────────────────────────────────
+
+  getState(): GameState {
+    return this.state;
+  }
+
+  getScore(): number {
+    return this.score;
+  }
+
+  getDamien(): Cat {
+    return this.entityManager.getDamien();
+  }
+
+  getEntityManager(): EntityManager {
+    return this.entityManager;
+  }
+
+  // ─── Cleanup ───────────────────────────────────────
+
+  destroy(): void {
+    this.stop();
+    if (typeof document !== "undefined") {
+      document.removeEventListener(
+        "visibilitychange",
+        this.boundVisibilityHandler,
+      );
+    }
+  }
+}
