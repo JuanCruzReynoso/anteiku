@@ -37,7 +37,7 @@ export function CheckoutForm() {
     return (
       <div className="text-center py-32 animate-fade-in">
         <div className="max-w-md mx-auto space-y-6">
-          <MascotDamien pose="pointing" size="md" />
+          <MascotDamien pose="pointing" size="md" ariaLabel="No hay productos en tu carrito" />
           <div className="space-y-2">
             <h1 className="text-2xl font-bold">Sin productos</h1>
             <p className="text-muted-foreground">

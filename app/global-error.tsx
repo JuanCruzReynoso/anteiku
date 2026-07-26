@@ -15,7 +15,7 @@ export default function GlobalError({
     <html lang="es">
       <body>
         <div className="flex min-h-screen flex-col items-center justify-center gap-6 p-8 text-center">
-          <MascotDamien pose="startled" size="lg" />
+          <MascotDamien pose="startled" size="lg" ariaLabel="Damien está asustado" />
           <h1 className="text-2xl font-bold">Algo salió mal</h1>
           <p className="text-muted-foreground">
             Ocurrió un error inesperado. Por favor, intentá de nuevo.

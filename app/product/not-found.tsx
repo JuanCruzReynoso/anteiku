@@ -5,7 +5,7 @@ export default function ProductNotFound() {
   return (
     <div className="container mx-auto px-6 md:px-8 py-32 text-center">
       <div className="max-w-md mx-auto space-y-6 animate-fade-in">
-        <MascotDamien pose="confused" size="lg" />
+        <MascotDamien pose="confused" size="lg" ariaLabel="Damien no encontró resultados" />
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">Sin resultados</h1>
           <p className="text-muted-foreground">

@@ -13,7 +13,7 @@ function ConfirmationContent() {
     <div className="container mx-auto px-6 md:px-8 py-32 text-center">
       <div className="max-w-md mx-auto space-y-8">
         <div className="flex justify-center">
-          <MascotDamien pose="celebrating" size="lg" animated />
+          <MascotDamien pose="celebrating" size="lg" animated ariaLabel="¡Pedido confirmado!" />
         </div>
 
         <div className="space-y-4">

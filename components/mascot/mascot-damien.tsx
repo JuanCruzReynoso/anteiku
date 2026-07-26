@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { useReducedMotion } from "@components/motion";
+import { useReducedMotion } from "@/components/motion";
 import {
   type DamienPose,
   type DamienSize,
@@ -56,7 +56,7 @@ interface MascotDamienProps {
 function MascotDamienInner({
   pose,
   size = "md",
-  animated = true,
+  animated = false,
   className,
   ariaLabel,
 }: MascotDamienProps) {
@@ -68,9 +68,10 @@ function MascotDamienInner({
 
   return (
     <motion.div
-      initial={shouldAnimate ? mascotVariants.entrance.initial : false}
-      animate={shouldAnimate ? mascotVariants.entrance.animate : undefined}
-      whileHover={shouldAnimate ? mascotVariants.hover.animate : undefined}
+      initial={shouldAnimate ? { opacity: 0, scale: 0.8, y: 12 } : false}
+      animate={shouldAnimate ? { opacity: 1, scale: 1, y: 0 } : undefined}
+      whileHover={shouldAnimate ? { scale: 1.05 } : undefined}
+      transition={shouldAnimate ? { duration: 0.4, ease: "easeOut" } : undefined}
       style={{ width, height }}
       className={className}
       role={ariaLabel ? "img" : undefined}

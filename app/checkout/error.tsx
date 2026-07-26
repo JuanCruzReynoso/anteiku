@@ -22,7 +22,7 @@ export default function CheckoutError({
   return (
     <div className="container mx-auto px-6 md:px-8 py-32 text-center">
       <div className="max-w-md mx-auto space-y-6 animate-fade-in">
-        <MascotDamien pose="nervous" size="md" />
+        <MascotDamien pose="nervous" size="md" ariaLabel="Damien está nervioso" />
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">Error en el checkout</h1>
           <p className="text-muted-foreground">

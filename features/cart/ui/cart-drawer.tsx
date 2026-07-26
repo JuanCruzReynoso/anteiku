@@ -38,7 +38,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
 
         {items.length === 0 ? (
           <aside className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-12 text-center">
-            <MascotDamien pose="bored" size="md" />
+            <MascotDamien pose="bored" size="md" ariaLabel="Tu carrito está vacío" />
             <div className="space-y-2">
               <p className="text-sm font-medium">Carrito vacío</p>
               <p className="text-xs text-muted-foreground">

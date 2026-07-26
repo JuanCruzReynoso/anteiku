@@ -45,7 +45,7 @@ export default async function AccountOrdersPage() {
       <div className="space-y-8">
         <h2 className="text-xl font-semibold">Pedidos</h2>
         <div className="bg-muted p-10 text-center space-y-4">
-          <MascotDamien pose="bored" size="md" />
+          <MascotDamien pose="bored" size="md" ariaLabel="No tenés pedidos todavía" />
           <p className="text-muted-foreground">
             No tenés pedidos todavía.
           </p>
