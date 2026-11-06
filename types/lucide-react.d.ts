@@ -207,4 +207,8 @@ declare module "lucide-react" {
   export const LayoutDashboard: Icon;
   export const FolderTree: Icon;
   export const TrendingUp: Icon;
+  export const Pause: Icon;
+  export const Play: Icon;
+  export const CirclePause: Icon;
+  export const CirclePlay: Icon;
 }

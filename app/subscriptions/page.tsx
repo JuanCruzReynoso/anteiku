@@ -20,7 +20,7 @@ export default async function SubscriptionsPage() {
 
         {plans.length === 0 ? (
           <div className="bg-muted p-10 text-center space-y-4">
-            <MascotDamien pose="shrugging" size="md" ariaLabel="No hay planes disponibles" />
+            <MascotDamien pose="empty-box" size="lg" ariaLabel="No hay planes disponibles" />
             <p className="text-muted-foreground">
               No hay planes disponibles en este momento.
             </p>

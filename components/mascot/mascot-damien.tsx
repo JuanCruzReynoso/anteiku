@@ -1,30 +1,32 @@
 "use client";
 
 import { memo } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/components/motion";
 import {
   type DamienPose,
   type DamienSize,
   SIZE_MAP,
-  mascotVariants,
+  shouldUsePng,
 } from "./mascot-config";
 
-// Pose imports
+// SVG Pose imports (used for xs/sm sizes)
 import { HappyPose } from "./poses/happy";
 import { ConfusedPose } from "./poses/confused";
 import { StartledPose } from "./poses/startled";
 import { SleepingPose } from "./poses/sleeping";
 import { CelebratingPose } from "./poses/celebrating";
 import { PointingPose } from "./poses/pointing";
-import { ShruggingPose } from "./poses/shrugging";
-import { PeekingPose } from "./poses/peeking";
+
 import { BoredPose } from "./poses/bored";
 import { WavingPose } from "./poses/waving";
 import { NervousPose } from "./poses/nervous";
 import { ThinkingPose } from "./poses/thinking";
+import { EmptyBoxPose } from "./poses/empty-box";
+import { BufferingPose } from "./poses/buffering";
 
-// ─── Pose Component Map ───
+// ─── Pose Component Map (SVG fallback for xs/sm) ───
 
 const POSE_COMPONENTS: Record<DamienPose, React.ComponentType<{ className?: string }>> = {
   happy: HappyPose,
@@ -33,12 +35,31 @@ const POSE_COMPONENTS: Record<DamienPose, React.ComponentType<{ className?: stri
   sleeping: SleepingPose,
   celebrating: CelebratingPose,
   pointing: PointingPose,
-  shrugging: ShruggingPose,
-  peeking: PeekingPose,
+
   bored: BoredPose,
   waving: WavingPose,
   nervous: NervousPose,
   thinking: ThinkingPose,
+  "empty-box": EmptyBoxPose,
+  buffering: BufferingPose,
+};
+
+// ─── PNG Path Map (for md/lg/xl rendering) ───
+
+const POSE_PNG_PATHS: Record<DamienPose, string> = {
+  happy: "/mascot/happy.png",
+  confused: "/mascot/confused.png",
+  startled: "/mascot/startled.png",
+  sleeping: "/mascot/sleeping.png",
+  celebrating: "/mascot/celebrating.png",
+  pointing: "/mascot/pointing.png",
+
+  bored: "/mascot/bored.png",
+  waving: "/mascot/waving-hello.png",
+  nervous: "/mascot/nervous.png",
+  thinking: "/mascot/thinking.png",
+  "empty-box": "/mascot/empty-box.png",
+  buffering: "/mascot/buffering.png",
 };
 
 // ─── Props ───
@@ -61,8 +82,8 @@ function MascotDamienInner({
   ariaLabel,
 }: MascotDamienProps) {
   const prefersReduced = useReducedMotion();
-  const PoseComponent = POSE_COMPONENTS[pose];
   const { width, height } = SIZE_MAP[size];
+  const usePng = shouldUsePng(size);
 
   const shouldAnimate = animated && !prefersReduced;
 
@@ -78,7 +99,21 @@ function MascotDamienInner({
       aria-label={ariaLabel}
       aria-hidden={ariaLabel ? undefined : "true"}
     >
-      <PoseComponent className="w-full h-full" />
+      {usePng ? (
+        <Image
+          src={POSE_PNG_PATHS[pose]}
+          alt=""
+          width={width}
+          height={height}
+          className="w-full h-full object-contain"
+          aria-hidden="true"
+        />
+      ) : (
+        (() => {
+          const PoseComponent = POSE_COMPONENTS[pose];
+          return <PoseComponent className="w-full h-full" />;
+        })()
+      )}
     </motion.div>
   );
 }

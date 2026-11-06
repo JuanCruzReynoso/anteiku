@@ -30,6 +30,13 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("next/image", () => ({
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement> & { src: string; alt: string }) => {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...props} />;
+  },
+}));
+
 // Mock logger
 vi.mock("@/lib/logger", () => ({
   logger: {
@@ -43,24 +50,25 @@ describe("Error page touchpoints render MascotDamien", () => {
   it("shop/error.tsx renders confused mascot", async () => {
     const ShopError = (await import("@/app/shop/error")).default;
     render(<ShopError error={new Error("test")} reset={vi.fn()} />);
-    const svgs = document.querySelectorAll("svg");
-    expect(svgs.length).toBeGreaterThan(0);
+    // size="md" renders PNG via <img>
+    const imgs = document.querySelectorAll("img");
+    expect(imgs.length).toBeGreaterThan(0);
     expect(screen.getByText(/No se pudo cargar la tienda/)).toBeTruthy();
   });
 
   it("product/not-found.tsx renders confused mascot", async () => {
     const ProductNotFound = (await import("@/app/product/not-found")).default;
     render(<ProductNotFound />);
-    const svgs = document.querySelectorAll("svg");
-    expect(svgs.length).toBeGreaterThan(0);
+    const imgs = document.querySelectorAll("img");
+    expect(imgs.length).toBeGreaterThan(0);
     expect(screen.getByText(/Sin resultados/)).toBeTruthy();
   });
 
   it("checkout/confirmation renders celebrating mascot", async () => {
     const ConfirmationPage = (await import("@/app/checkout/confirmation/page")).default;
     render(<ConfirmationPage />);
-    const svgs = document.querySelectorAll("svg");
-    expect(svgs.length).toBeGreaterThan(0);
+    const imgs = document.querySelectorAll("img");
+    expect(imgs.length).toBeGreaterThan(0);
     expect(screen.getByText(/Confirmado/)).toBeTruthy();
   });
 });

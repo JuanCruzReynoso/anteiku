@@ -20,6 +20,13 @@ vi.mock("@components/motion", () => ({
   useReducedMotion: () => false,
 }));
 
+vi.mock("next/image", () => ({
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement> & { src: string; alt: string; width?: number; height?: number }) => {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...props} />;
+  },
+}));
+
 // Filter out non-DOM props that framer-motion passes
 function filterDomProps(props: Record<string, unknown>) {
   const domProps: Record<string, unknown> = {};
@@ -44,8 +51,8 @@ function filterDomProps(props: Record<string, unknown>) {
 
 const ALL_POSES: DamienPose[] = [
   "happy", "confused", "startled", "sleeping", "celebrating",
-  "pointing", "shrugging", "peeking", "bored", "waving",
-  "nervous", "thinking",
+  "pointing", "bored", "waving",
+  "nervous", "thinking", "empty-box", "buffering",
 ];
 
 // ─── Tests ──────────────────────────────────────────────
@@ -53,9 +60,36 @@ const ALL_POSES: DamienPose[] = [
 describe("MascotDamien", () => {
   describe("renders each pose without crashing", () => {
     ALL_POSES.forEach((pose) => {
-      it(`renders "${pose}" pose`, () => {
+      it(`renders "${pose}" at default size (md)`, () => {
         const { container } = render(<MascotDamien pose={pose} />);
-        expect(container.querySelector("svg")).toBeTruthy();
+        // Default size is md → should render PNG via <img>
+        const img = container.querySelector("img");
+        expect(img).toBeTruthy();
+        expect(img).toHaveAttribute("src", `/mascot/${pose === "waving" ? "waving-hello" : pose}.png`);
+      });
+    });
+  });
+
+  describe("PNG rendering for md/lg/xl", () => {
+    (["md", "lg", "xl"] as const).forEach((size) => {
+      it(`size="${size}" renders <img> with PNG src`, () => {
+        const { container } = render(<MascotDamien pose="happy" size={size} />);
+        const img = container.querySelector("img");
+        expect(img).toBeTruthy();
+        expect(img).toHaveAttribute("src", "/mascot/happy.png");
+        expect(container.querySelector("svg")).toBeNull();
+      });
+    });
+  });
+
+  describe("SVG rendering for xs/sm", () => {
+    (["xs", "sm"] as const).forEach((size) => {
+      it(`size="${size}" renders <svg>`, () => {
+        const { container } = render(<MascotDamien pose="happy" size={size} />);
+        const svg = container.querySelector("svg");
+        expect(svg).toBeTruthy();
+        expect(svg).toHaveAttribute("viewBox", "0 0 100 100");
+        expect(container.querySelector("img")).toBeNull();
       });
     });
   });
@@ -109,23 +143,37 @@ describe("MascotDamien", () => {
     });
   });
 
-  describe("SVG structure", () => {
+  describe("SVG structure (xs/sm)", () => {
     it("SVG has aria-hidden", () => {
-      render(<MascotDamien pose="happy" />);
+      render(<MascotDamien pose="happy" size="xs" />);
       const svg = document.querySelector("svg");
       expect(svg).toHaveAttribute("aria-hidden", "true");
     });
 
     it("SVG has viewBox", () => {
-      render(<MascotDamien pose="happy" />);
+      render(<MascotDamien pose="happy" size="xs" />);
       const svg = document.querySelector("svg");
       expect(svg).toHaveAttribute("viewBox", "0 0 100 100");
     });
 
     it("SVG fills parent container", () => {
-      render(<MascotDamien pose="happy" />);
+      render(<MascotDamien pose="happy" size="xs" />);
       const svg = document.querySelector("svg");
       expect(svg).toHaveClass("w-full", "h-full");
+    });
+  });
+
+  describe("PNG image structure (md+)", () => {
+    it("img has aria-hidden", () => {
+      render(<MascotDamien pose="happy" size="md" />);
+      const img = document.querySelector("img");
+      expect(img).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("img fills parent container", () => {
+      render(<MascotDamien pose="happy" size="md" />);
+      const img = document.querySelector("img");
+      expect(img).toHaveClass("w-full", "h-full");
     });
   });
 });

@@ -50,3 +50,9 @@ dev-server.log*
 *.tsbuildinfo
 next-env.d.ts
 install.log
+
+# local dev artifacts
+dev*.log
+*.stackdump
+/test-*.png
+/admin-response.html

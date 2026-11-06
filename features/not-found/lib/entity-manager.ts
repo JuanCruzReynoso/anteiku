@@ -75,11 +75,11 @@ export class EntityManager {
       velocity: { x: 0, y: 0 },
       state: "running",
       frame: 0,
+      jumpCount: 0,
     };
   }
 
   private createObstacle(): Obstacle {
-    const types: Obstacle["type"][] = ["coffee-bag", "merch-box"];
     return {
       id: this.nextId++,
       x: this.config.CANVAS_WIDTH + 50,
@@ -87,19 +87,20 @@ export class EntityManager {
       width: 30,
       height: 40,
       velocity: { x: -this.getCurrentSpeed(), y: 0 },
-      type: types[Math.floor(Math.random() * types.length)],
+      type: "merch-box",
     };
   }
 
   private createCollectible(): Collectible {
+    const isBag = Math.random() < 0.25; // 25% chance coffee-bag
     return {
       id: this.nextId++,
       x: this.config.CANVAS_WIDTH + 50,
       y: this.config.GROUND_Y - 40 + Math.random() * 20,
-      width: 20,
-      height: 20,
+      width: isBag ? 30 : 20,
+      height: isBag ? 30 : 20,
       velocity: { x: -this.getCurrentSpeed(), y: 0 },
-      type: "coffee-bean",
+      type: isBag ? "coffee-bag" : "coffee-bean",
       collected: false,
     };
   }
@@ -140,9 +141,10 @@ export class EntityManager {
   // ─── Damien Physics ─────────────────────────────────
 
   jump(): void {
-    if (this.damien.state === "jumping") return;
+    if (this.damien.jumpCount >= 2) return;
     this.damien.velocity.y = this.config.JUMP_FORCE;
     this.damien.state = "jumping";
+    this.damien.jumpCount++;
   }
 
   duck(): void {
@@ -169,6 +171,7 @@ export class EntityManager {
         this.damien.y = this.config.GROUND_Y;
         this.damien.velocity.y = 0;
         this.damien.state = "running";
+        this.damien.jumpCount = 0;
       }
     }
 
@@ -200,11 +203,23 @@ export class EntityManager {
       this.collectibleTimer = 0;
       const entity = this.collectiblePool.acquire();
       if (entity) {
-        entity.x = this.config.CANVAS_WIDTH + 50;
+        // Check spacing: don't spawn too close to any active obstacle
+        const SPAWN_X = this.config.CANVAS_WIDTH + 50;
+        const MIN_GAP = 180; // minimum px between obstacle and collectible
+        const tooClose = this.obstaclePool.getActive().some(
+          (obs) => obs.x < SPAWN_X && (SPAWN_X - obs.x) < MIN_GAP,
+        );
+        if (tooClose) {
+          this.collectiblePool.release(entity);
+          return;
+        }
+
+        const isBag = entity.type === "coffee-bag";
+        entity.x = SPAWN_X;
         entity.y = this.config.GROUND_Y - 40 + Math.random() * 20;
         entity.velocity.x = -this.getCurrentSpeed();
-        entity.width = 20;
-        entity.height = 20;
+        entity.width = isBag ? 30 : 20;
+        entity.height = isBag ? 30 : 20;
         entity.collected = false;
       }
     }

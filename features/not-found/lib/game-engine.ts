@@ -2,6 +2,7 @@ import type { Cat, GameConfig, GameState } from "./types";
 import { DEFAULT_CONFIG, SCORE_VALUES } from "./types";
 import { EntityManager } from "./entity-manager";
 import { CollisionDetector } from "./collision-detector";
+import type { SpriteLoader } from "./sprite-loader";
 
 // ─── Callbacks ──────────────────────────────────────────
 
@@ -16,6 +17,7 @@ export interface GameEngineCallbacks {
 export interface GameEngineDeps {
   requestFrame?: (cb: (time: number) => void) => number;
   cancelFrame?: (id: number) => void;
+  spriteLoader?: SpriteLoader;
 }
 
 // ─── GameEngine ─────────────────────────────────────────
@@ -39,6 +41,7 @@ export class GameEngine {
 
   // Bound handler for cleanup
   private boundVisibilityHandler: () => void;
+  private spriteLoader?: SpriteLoader;
 
   constructor(
     config: Partial<GameConfig> = {},
@@ -54,6 +57,7 @@ export class GameEngine {
       deps.requestFrame ??
       ((cb) => setTimeout(() => cb(Date.now()), 0) as unknown as number);
     this.caf = deps.cancelFrame ?? ((id) => clearTimeout(id));
+    this.spriteLoader = deps.spriteLoader;
 
     this.boundVisibilityHandler = this.handleVisibilityChange.bind(this);
 
@@ -63,6 +67,10 @@ export class GameEngine {
         this.boundVisibilityHandler,
       );
     }
+  }
+
+  setSpriteLoader(loader: SpriteLoader): void {
+    this.spriteLoader = loader;
   }
 
   // ─── State Machine ─────────────────────────────────
@@ -137,7 +145,11 @@ export class GameEngine {
 
     if (collected) {
       collected.collected = true;
-      this.score += SCORE_VALUES.COFFEE_BEAN;
+      const scoreValue =
+        collected.type === "coffee-bag"
+          ? SCORE_VALUES.COFFEE_BAG
+          : SCORE_VALUES.COFFEE_BEAN;
+      this.score += scoreValue;
       this.callbacks.onScoreChange?.(this.score);
     }
 
@@ -206,41 +218,99 @@ export class GameEngine {
 
     // Damien (black cat)
     const damien = this.entityManager.getDamien();
-    // Body
-    ctx.fillStyle = "#1a1a1a";
-    ctx.fillRect(damien.x, damien.y, damien.width, damien.height);
-    // Left eye — yellow
-    ctx.fillStyle = "#fbbf24";
-    ctx.fillRect(damien.x + 8, damien.y + 10, 6, 6);
-    // Right eye — cyan
-    ctx.fillStyle = "#22d3ee";
-    ctx.fillRect(damien.x + 24, damien.y + 10, 6, 6);
-    // Ear triangles
-    ctx.fillStyle = "#1a1a1a";
-    ctx.beginPath();
-    ctx.moveTo(damien.x + 4, damien.y);
-    ctx.lineTo(damien.x + 12, damien.y - 8);
-    ctx.lineTo(damien.x + 16, damien.y);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(damien.x + 24, damien.y);
-    ctx.lineTo(damien.x + 28, damien.y - 8);
-    ctx.lineTo(damien.x + 36, damien.y);
-    ctx.fill();
+    // Try sprite rendering based on state
+    let spriteDrawn = false;
+    if (this.spriteLoader) {
+      // Dead state handling
+      if (this.state === "game-over") {
+        const deadImg = this.spriteLoader.get("dead");
+        if (deadImg) {
+          ctx.drawImage(deadImg, damien.x, damien.y, damien.width, damien.height);
+          // Overlay white X eyes
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          // Left eye X
+          ctx.beginPath();
+          ctx.moveTo(damien.x + 8, damien.y + 10);
+          ctx.lineTo(damien.x + 14, damien.y + 16);
+          ctx.moveTo(damien.x + 14, damien.y + 10);
+          ctx.lineTo(damien.x + 8, damien.y + 16);
+          ctx.stroke();
+          // Right eye X
+          ctx.beginPath();
+          ctx.moveTo(damien.x + 24, damien.y + 10);
+          ctx.lineTo(damien.x + 30, damien.y + 16);
+          ctx.moveTo(damien.x + 30, damien.y + 10);
+          ctx.lineTo(damien.x + 24, damien.y + 16);
+          ctx.stroke();
+          spriteDrawn = true;
+        }
+      } else {
+        const state = damien.state;
+        const spriteName =
+          state === "running" ? "run" : state === "jumping" ? "jump" : "duck";
+        const img = this.spriteLoader.get(spriteName);
+        if (img) {
+          if (spriteName === "run") {
+            const frameRect = this.spriteLoader.getFrame("run", damien.frame);
+            if (frameRect) {
+              ctx.drawImage(
+                img,
+                frameRect.sx,
+                frameRect.sy,
+                frameRect.sw,
+                frameRect.sh,
+                damien.x,
+                damien.y,
+                damien.width,
+                damien.height,
+              );
+              spriteDrawn = true;
+            }
+          } else {
+            ctx.drawImage(img, damien.x, damien.y, damien.width, damien.height);
+            spriteDrawn = true;
+          }
+        }
+      }
+    }
+    // Procedural fallback if sprite not drawn
+    if (!spriteDrawn) {
+      // Body
+      ctx.fillStyle = "#1a1a1a";
+      ctx.fillRect(damien.x, damien.y, damien.width, damien.height);
+      // Left eye — yellow
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillRect(damien.x + 8, damien.y + 10, 6, 6);
+      // Right eye — cyan
+      ctx.fillStyle = "#22d3ee";
+      ctx.fillRect(damien.x + 24, damien.y + 10, 6, 6);
+      // Ear triangles
+      ctx.fillStyle = "#1a1a1a";
+      ctx.beginPath();
+      ctx.moveTo(damien.x + 4, damien.y);
+      ctx.lineTo(damien.x + 12, damien.y - 8);
+      ctx.lineTo(damien.x + 16, damien.y);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(damien.x + 24, damien.y);
+      ctx.lineTo(damien.x + 28, damien.y - 8);
+      ctx.lineTo(damien.x + 36, damien.y);
+      ctx.fill();
+    }
 
     // Obstacles
     for (const obstacle of this.entityManager.getActiveObstacles()) {
-      if (obstacle.type === "coffee-bag") {
-        // Coffee bag — rectangle with red accent stripe at top
-        ctx.fillStyle = "#292524";
-        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
-        // Red accent stripe
-        ctx.fillStyle = "#b91c1c";
-        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, 6);
-        // Label line
-        ctx.fillStyle = "#44403c";
-        ctx.fillRect(obstacle.x + 4, obstacle.y + 14, obstacle.width - 8, 2);
-      } else {
+      // Try sprite rendering
+      let obstacleSpriteDrawn = false;
+      if (this.spriteLoader) {
+        const img = this.spriteLoader.get(obstacle.type);
+        if (img) {
+          ctx.drawImage(img, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+          obstacleSpriteDrawn = true;
+        }
+      }
+      if (!obstacleSpriteDrawn) {
         // Merch box — gray with cross pattern
         ctx.fillStyle = "#6b7280";
         ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
@@ -259,29 +329,50 @@ export class GameEngine {
       }
     }
 
-    // Collectibles — coffee beans only
+    // Collectibles — coffee beans and coffee bags
     for (const collectible of this.entityManager.getActiveCollectibles()) {
       if (collectible.collected) continue;
-      // Coffee bean — ellipse with center line
-      ctx.fillStyle = "#92400e";
-      ctx.beginPath();
-      ctx.ellipse(
-        collectible.x + 10,
-        collectible.y + 10,
-        8,
-        6,
-        0,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-      // Center line (coffee bean crease)
-      ctx.strokeStyle = "#78350f";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(collectible.x + 10, collectible.y + 4);
-      ctx.lineTo(collectible.x + 10, collectible.y + 16);
-      ctx.stroke();
+      // Try sprite rendering
+      let collectibleSpriteDrawn = false;
+      if (this.spriteLoader) {
+        const img = this.spriteLoader.get(collectible.type);
+        if (img) {
+          ctx.drawImage(img, collectible.x, collectible.y, collectible.width, collectible.height);
+          collectibleSpriteDrawn = true;
+        }
+      }
+      if (!collectibleSpriteDrawn) {
+        if (collectible.type === "coffee-bag") {
+          // Coffee bag — brown rectangle with label
+          ctx.fillStyle = "#292524";
+          ctx.fillRect(collectible.x, collectible.y, collectible.width, collectible.height);
+          ctx.fillStyle = "#b91c1c";
+          ctx.fillRect(collectible.x, collectible.y, collectible.width, 4);
+          ctx.fillStyle = "#44403c";
+          ctx.fillRect(collectible.x + 3, collectible.y + 10, collectible.width - 6, 2);
+        } else {
+          // Coffee bean — ellipse with center line
+          ctx.fillStyle = "#92400e";
+          ctx.beginPath();
+          ctx.ellipse(
+            collectible.x + 10,
+            collectible.y + 10,
+            8,
+            6,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+          // Center line (coffee bean crease)
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(collectible.x + 10, collectible.y + 4);
+          ctx.lineTo(collectible.x + 10, collectible.y + 16);
+          ctx.stroke();
+        }
+      }
     }
   }
 

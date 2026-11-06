@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useCartStore } from "@/features/cart/lib/cart-store";
 import { ShippingForm } from "@/features/checkout/ui/shipping-form";
@@ -37,19 +38,19 @@ export function CheckoutForm() {
     return (
       <div className="text-center py-32 animate-fade-in">
         <div className="max-w-md mx-auto space-y-6">
-          <MascotDamien pose="pointing" size="md" ariaLabel="No hay productos en tu carrito" />
+          <MascotDamien pose="pointing" size="lg" ariaLabel="No hay productos en tu carrito" />
           <div className="space-y-2">
             <h1 className="text-2xl font-bold">Sin productos</h1>
             <p className="text-muted-foreground">
               Agregá algo al carrito antes de continuar.
             </p>
           </div>
-          <a
+          <Link
             href="/shop"
             className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-10 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors"
           >
             Ver productos
-          </a>
+          </Link>
         </div>
       </div>
     );

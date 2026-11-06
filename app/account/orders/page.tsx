@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { orders, orderItems, variants, products } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
@@ -9,6 +10,8 @@ import { MascotDamien } from "@/components/mascot";
 export default async function AccountOrdersPage() {
   const session = await auth();
 
+  if (!session?.user?.id) redirect("/login");
+
   const userOrders = await db
     .select({
       id: orders.id,
@@ -17,7 +20,7 @@ export default async function AccountOrdersPage() {
       createdAt: orders.createdAt,
     })
     .from(orders)
-    .where(eq(orders.userId, session!.user!.id!))
+    .where(eq(orders.userId, session.user.id))
     .orderBy(desc(orders.createdAt));
 
   const ordersWithItems = await Promise.all(
@@ -45,7 +48,7 @@ export default async function AccountOrdersPage() {
       <div className="space-y-8">
         <h2 className="text-xl font-semibold">Pedidos</h2>
         <div className="bg-muted p-10 text-center space-y-4">
-          <MascotDamien pose="bored" size="md" ariaLabel="No tenés pedidos todavía" />
+          <MascotDamien pose="empty-box" size="lg" ariaLabel="No tenés pedidos todavía" />
           <p className="text-muted-foreground">
             No tenés pedidos todavía.
           </p>

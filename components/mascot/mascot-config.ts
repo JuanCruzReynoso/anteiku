@@ -9,12 +9,13 @@ export type DamienPose =
   | "sleeping"
   | "celebrating"
   | "pointing"
-  | "shrugging"
-  | "peeking"
+
   | "bored"
   | "waving"
   | "nervous"
-  | "thinking";
+  | "thinking"
+  | "empty-box"
+  | "buffering";
 
 export type DamienSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -32,6 +33,15 @@ export const SIZE_MAP: Record<DamienSize, SizeConfig> = {
   lg: { width: 160, height: 160 },
   xl: { width: 240, height: 240 },
 };
+
+/** Smallest size at which PNGs render. Sizes below this use SVG. */
+export const SIZE_THRESHOLD: DamienSize = "md";
+
+const SIZE_ORDER: DamienSize[] = ["xs", "sm", "md", "lg", "xl"];
+
+export function shouldUsePng(size: DamienSize): boolean {
+  return SIZE_ORDER.indexOf(size) >= SIZE_ORDER.indexOf(SIZE_THRESHOLD);
+}
 
 // ─── Animation Variants ───
 

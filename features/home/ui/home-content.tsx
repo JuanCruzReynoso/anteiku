@@ -35,7 +35,7 @@ export function HomeContent({ featured }: HomeContentProps) {
                 alt="Anteiku Coffee"
                 width={148}
                 height={148}
-                priority
+                preload
               />
             </div>
 
@@ -149,7 +149,7 @@ export function HomeContent({ featured }: HomeContentProps) {
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
-                priority
+                preload
               />
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

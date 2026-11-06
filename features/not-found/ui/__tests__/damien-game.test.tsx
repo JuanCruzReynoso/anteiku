@@ -66,6 +66,7 @@ vi.mock("../../lib/game-engine", () => {
         release: vi.fn(),
         getState: vi.fn(() => "idle"),
         getScore: vi.fn(() => 0),
+        setSpriteLoader: vi.fn(),
         __setStateCallback: (cb: (s: string) => void) => {
           stateCallback = cb;
         },

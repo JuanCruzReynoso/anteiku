@@ -130,7 +130,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 py-32 text-center text-muted-foreground">
-          <MascotDamien pose="thinking" size="md" ariaLabel="No se encontraron productos" />
+          <MascotDamien pose="thinking" size="lg" ariaLabel="No se encontraron productos" />
           <p>
             {searchQuery
               ? `No se encontraron productos para "${searchQuery}".`

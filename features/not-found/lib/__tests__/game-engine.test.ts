@@ -179,6 +179,31 @@ describe("GameEngine", () => {
       }
     });
 
+    it("awards +25 for coffee-bag collectible", () => {
+      engine.start();
+
+      const em = engine.getEntityManager();
+      const damien = em.getDamien();
+
+      runFrames(engine, 25);
+
+      const collectibles = em.getActiveCollectibles();
+      if (collectibles.length > 0) {
+        collectibles[0].x = damien.x;
+        collectibles[0].y = damien.y;
+        collectibles[0].type = "coffee-bag";
+
+        const scoreBefore = engine.getScore();
+        engine.update();
+
+        expect(engine.getScore()).toBe(
+          scoreBefore +
+            SCORE_VALUES.DISTANCE_PER_FRAME +
+            SCORE_VALUES.COFFEE_BAG,
+        );
+      }
+    });
+
     it("resets score to 0 on reset()", () => {
       engine.start();
       runFrames(engine, 50);
@@ -306,6 +331,73 @@ describe("GameEngine", () => {
 
     it("getEntityManager returns the entity manager", () => {
       expect(engine.getEntityManager()).toBeDefined();
+    });
+  });
+
+  // ─── Sprite Rendering ─────────────────────────────────
+
+  describe("sprite rendering", () => {
+    it("calls drawImage when spriteLoader provides sprite", () => {
+      const mockImg = {} as HTMLImageElement;
+      const mockSpriteLoader = {
+        get: vi.fn().mockReturnValue(mockImg),
+        getFrame: vi.fn().mockReturnValue({ sx: 0, sy: 0, sw: 64, sh: 64 }),
+        isReady: vi.fn().mockReturnValue(true),
+      } as any;
+
+      const engineWithSprites = new GameEngine(
+        TEST_CONFIG,
+        {
+          onStateChange: vi.fn(),
+          onScoreChange: vi.fn(),
+          onGameOver: vi.fn(),
+        },
+        { spriteLoader: mockSpriteLoader },
+      );
+
+      const ctx = {
+        fillStyle: "",
+        fillRect: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        stroke: vi.fn(),
+        fill: vi.fn(),
+        drawImage: vi.fn(),
+        ellipse: vi.fn(),
+        strokeStyle: "",
+        lineWidth: 0,
+      } as unknown as CanvasRenderingContext2D;
+
+      engineWithSprites.start();
+      engineWithSprites.render(ctx);
+
+      // Should call drawImage for run sprite (since state is running)
+      expect(ctx.drawImage).toHaveBeenCalled();
+      expect(mockSpriteLoader.get).toHaveBeenCalledWith("run");
+    });
+
+    it("falls back to procedural fillRect when spriteLoader is null", () => {
+      const ctx = {
+        fillStyle: "",
+        fillRect: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        stroke: vi.fn(),
+        fill: vi.fn(),
+        drawImage: vi.fn(),
+        ellipse: vi.fn(),
+        strokeStyle: "",
+        lineWidth: 0,
+      } as unknown as CanvasRenderingContext2D;
+
+      engine.start();
+      engine.render(ctx);
+
+      // Should not call drawImage (procedural fallback)
+      expect(ctx.drawImage).not.toHaveBeenCalled();
+      expect(ctx.fillRect).toHaveBeenCalled();
     });
   });
 });

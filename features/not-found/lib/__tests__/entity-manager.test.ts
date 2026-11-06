@@ -52,11 +52,37 @@ describe("EntityManager", () => {
       expect(damien.velocity.y).toBe(TEST_CONFIG.JUMP_FORCE);
     });
 
-    it("ignores jump while already jumping", () => {
+    it("allows double jump (second jump while airborne)", () => {
       em.jump();
       const firstVelocity = em.getDamien().velocity.y;
       em.jump();
-      expect(em.getDamien().velocity.y).toBe(firstVelocity);
+      // Second jump should have been applied (jumpCount < 2)
+      expect(em.getDamien().jumpCount).toBe(2);
+      expect(em.getDamien().velocity.y).toBe(TEST_CONFIG.JUMP_FORCE);
+    });
+
+    it("ignores third jump", () => {
+      em.jump(); // jumpCount = 1
+      em.jump(); // jumpCount = 2
+      const velocityBefore = em.getDamien().velocity.y;
+      em.jump(); // jumpCount >= 2, should be ignored
+      expect(em.getDamien().velocity.y).toBe(velocityBefore);
+      expect(em.getDamien().jumpCount).toBe(2);
+    });
+
+    it("resets jumpCount on landing", () => {
+      em.jump();
+      em.jump(); // double jump
+      expect(em.getDamien().jumpCount).toBe(2);
+
+      // Simulate frames until landing
+      for (let i = 0; i < 100; i++) {
+        em.update();
+        if (em.getDamien().state === "running") break;
+      }
+
+      expect(em.getDamien().state).toBe("running");
+      expect(em.getDamien().jumpCount).toBe(0);
     });
 
     it("applies gravity and lands after jump", () => {
@@ -138,8 +164,9 @@ describe("EntityManager", () => {
 
   describe("collectible spawning", () => {
     it("spawns collectibles at configured intervals", () => {
-      // Run enough frames to trigger spawning (min floor is 30)
-      for (let i = 0; i < 35; i++) {
+      // Run enough frames: getCollectibleInterval has a floor of 30,
+      // and obstacles need to be >180px from spawn point (36 frames at speed 5)
+      for (let i = 0; i < 100; i++) {
         em.update();
       }
 
@@ -155,6 +182,30 @@ describe("EntityManager", () => {
       for (const c of collectibles) {
         expect(c.x).toBeGreaterThanOrEqual(0);
         expect(c.collected).toBe(false);
+      }
+    });
+
+    it("collectibles are coffee-bean or coffee-bag", () => {
+      // Spawn many collectibles to see both types
+      for (let i = 0; i < 100; i++) {
+        em.update();
+      }
+
+      const collectibles = em.getActiveCollectibles();
+      const types = collectibles.map((c) => c.type);
+      for (const t of types) {
+        expect(["coffee-bean", "coffee-bag"]).toContain(t);
+      }
+    });
+
+    it("obstacles are always merch-box", () => {
+      for (let i = 0; i < 50; i++) {
+        em.update();
+      }
+
+      const obstacles = em.getActiveObstacles();
+      for (const obs of obstacles) {
+        expect(obs.type).toBe("merch-box");
       }
     });
   });

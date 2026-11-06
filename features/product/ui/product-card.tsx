@@ -64,7 +64,7 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
-              priority={priority}
+              preload={priority}
             />
           ) : (
             <div

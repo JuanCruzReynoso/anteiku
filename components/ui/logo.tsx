@@ -30,7 +30,7 @@ export function Logo({
       alt={logo.alt}
       width={size}
       height={size}
-      priority={priority}
+      preload={priority}
     />
   );
 
