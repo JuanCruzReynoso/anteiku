@@ -46,6 +46,7 @@ export async function getFeaturedProducts(limit = FEATURED_LIMIT) {
 
 export async function getAllCategories() {
   return db.query.categories.findMany({
+    where: eq(categories.active, true),
     orderBy: [categories.sortOrder],
   });
 }

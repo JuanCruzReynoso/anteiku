@@ -21,13 +21,14 @@ function ConfirmationContent() {
             Pedido
           </p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-[-0.03em]">
-            Confirmado
+            Recibido
           </h1>
         </div>
 
         <p className="text-muted-foreground leading-relaxed">
-          ¡Gracias por tu compra! Te vamos a enviar un email de confirmación
-          con los detalles del envío.
+          ¡Gracias! Ya tenemos tu pedido. Nos vamos a comunicar con vos por
+          WhatsApp o email para coordinar el pago, la molienda y la entrega o
+          retiro.
         </p>
 
         {orderId && (

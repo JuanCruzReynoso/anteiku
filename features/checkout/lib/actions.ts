@@ -6,6 +6,7 @@ import { eq, sql, and, count } from "drizzle-orm";
 import { auth } from "@/auth";
 import { orderSchema, type OrderInput } from "./schema";
 import { sendOrderConfirmation } from "@/lib/email";
+import { grindLabel } from "@/features/product/lib/grind";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/config";
 
 // ─── Types ──────────────────────────────────────────────
@@ -49,7 +50,7 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
       // 5. Lock stock rows with SELECT FOR UPDATE + re-fetch current stock + get product info (name, categoryId)
       const variantIds = items.map((item) => item.variantId);
       const lockedResult = await tx.execute(sql`
-        SELECT v.id, v.stock, v.price, p.name as product_name, p.category_id, p.id as product_id
+        SELECT v.id, v.stock, v.price, p.name as product_name, p.category_id, p.id as product_id, p.made_to_order
         FROM ${variants} v
         JOIN products p ON v.product_id = p.id
         WHERE v.id = ANY(${variantIds})
@@ -57,19 +58,19 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
       `);
 
       // Parse rows into typed maps
-      type LockedVariant = { id: string; stock: number; price: number; product_name: string; category_id: string | null; product_id: string };
+      type LockedVariant = { id: string; stock: number; price: number; product_name: string; category_id: string | null; product_id: string; made_to_order: boolean };
       const rows = lockedResult as unknown as LockedVariant[];
-      const variantMap = new Map<string, { stock: number; price: number; productName: string; categoryId: string | null; productId: string }>(
-        rows.map((v) => [v.id, { stock: v.stock, price: v.price, productName: v.product_name, categoryId: v.category_id, productId: v.product_id }])
+      const variantMap = new Map<string, { stock: number; price: number; productName: string; categoryId: string | null; productId: string; madeToOrder: boolean }>(
+        rows.map((v) => [v.id, { stock: v.stock, price: v.price, productName: v.product_name, categoryId: v.category_id, productId: v.product_id, madeToOrder: v.made_to_order }])
       );
 
-      // 6. Validate stock for each item
+      // 6. Validate stock for each item (made-to-order products are never gated)
       for (const item of items) {
         const variant = variantMap.get(item.variantId);
         if (!variant) {
           throw new Error(`Variante ${item.variantId} no encontrada.`);
         }
-        if (variant.stock < item.quantity) {
+        if (!variant.madeToOrder && variant.stock < item.quantity) {
           throw new Error(
             `Stock insuficiente para "${item.variantId}": disponible ${variant.stock}, solicitado ${item.quantity}.`
           );
@@ -252,6 +253,16 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
 
       const total = totalAfterDiscount + shippingCost;
 
+      // 11b. Persist grind choices so fulfillment knows how to prepare each bag
+      const orderNotes = items
+        .map((item) => {
+          const variant = variantMap.get(item.variantId);
+          if (!variant || !item.grind) return null;
+          return `${variant.productName} (${item.quantity}x) — molienda: ${grindLabel(item.grind)}`;
+        })
+        .filter((line): line is string => Boolean(line))
+        .join("\n");
+
       // 12. Insert order (status: pending) — includes shipmentMethodId and couponCode
       const orderUserId = session.user?.id;
       if (!orderUserId) {
@@ -264,6 +275,7 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
           customerEmail: email,
           status: "pending",
           total,
+          notes: orderNotes || null,
           shipmentMethodId: shippingMethod.id,
           couponCode: couponCode?.toUpperCase() ?? null,
           shippingAddress: {
@@ -301,19 +313,20 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
           unitPrice: variant.price,
         });
 
-        // Decrement stock
-        await tx
-          .update(variants)
-          .set({ stock: sql`${variants.stock} - ${item.quantity}` })
-          .where(eq(variants.id, item.variantId));
+        // Decrement stock + record movement (skipped for made-to-order coffee)
+        if (!variant.madeToOrder) {
+          await tx
+            .update(variants)
+            .set({ stock: sql`${variants.stock} - ${item.quantity}` })
+            .where(eq(variants.id, item.variantId));
 
-        // Record inventory movement
-        await tx.insert(inventoryMovements).values({
-          variantId: item.variantId,
-          change: -item.quantity,
-          reason: "purchase",
-          notes: `Order ${order.id}`,
-        });
+          await tx.insert(inventoryMovements).values({
+            variantId: item.variantId,
+            change: -item.quantity,
+            reason: "purchase",
+            notes: `Order ${order.id}`,
+          });
+        }
       }
 
       // 12. Insert pending payment record

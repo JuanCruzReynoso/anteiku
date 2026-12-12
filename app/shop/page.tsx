@@ -10,7 +10,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   title: "Tienda",
-  description: "Explorá nuestra colección de merchandise geek y café de especialidad.",
+  description: "Café de especialidad por encargo: elegí variedad, presentación y molienda.",
   alternates: {
     canonical: `${APP_URL}/shop`,
   },

@@ -161,7 +161,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </p>
 
             {/* Client-side variant selector + add to cart */}
-            <ProductActions product={product} />
+            <ProductActions
+              product={product}
+              offersGrind={product.category?.slug === "cafe"}
+            />
           </div>
         </div>
       </div>

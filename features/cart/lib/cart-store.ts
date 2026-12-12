@@ -12,11 +12,21 @@ export interface CartItem {
   productId: string;
   name: string;
   variantName: string;
+  grind?: string; // molienda elegida (solo café); se guarda como parte de la línea
   price: number; // ARS integer
   quantity: number;
-  stock: number | null; // available stock at add time; null = unknown (legacy)
+  stock: number | null; // available stock at add time; null = unknown / made-to-order
   addedAt?: number; // timestamp when item was added
   image?: string;
+}
+
+/**
+ * Stable line identity: the same variant with a different grind is a
+ * different cart line. Without a grind it falls back to the variantId,
+ * so legacy carts and existing call sites keep working.
+ */
+export function cartLineId(item: Pick<CartItem, "variantId" | "grind">): string {
+  return item.grind ? `${item.variantId}::${item.grind}` : item.variantId;
 }
 
 interface CartState {
@@ -27,8 +37,8 @@ interface CartState {
 
 interface CartActions {
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
-  removeItem: (variantId: string) => void;
-  updateQuantity: (variantId: string, quantity: number) => void;
+  removeItem: (lineId: string) => void;
+  updateQuantity: (lineId: string, quantity: number) => void;
   clearCart: () => void;
 }
 
@@ -52,7 +62,8 @@ export const useCartStore = create<CartState & CartActions>()(
 
       addItem: (item, quantity = 1) => {
         const { items } = get();
-        const existing = items.find((i) => i.variantId === item.variantId);
+        const lineId = cartLineId(item);
+        const existing = items.find((i) => cartLineId(i) === lineId);
 
         // Use stock from item data if available, fallback to null (unknown) for legacy items
         const maxStock = item.stock ?? null;
@@ -61,7 +72,7 @@ export const useCartStore = create<CartState & CartActions>()(
         if (existing) {
           const newQty = maxStock !== null ? Math.min(existing.quantity + quantity, maxStock) : existing.quantity + quantity;
           next = items.map((i) =>
-            i.variantId === item.variantId
+            cartLineId(i) === lineId
               ? { ...i, quantity: newQty }
               : i
           );
@@ -73,17 +84,17 @@ export const useCartStore = create<CartState & CartActions>()(
         set({ items: next, ...computeTotals(next) });
       },
 
-      removeItem: (variantId) => {
-        const next = get().items.filter((i) => i.variantId !== variantId);
+      removeItem: (lineId) => {
+        const next = get().items.filter((i) => cartLineId(i) !== lineId);
         set({ items: next, ...computeTotals(next) });
       },
 
-      updateQuantity: (variantId, quantity) => {
+      updateQuantity: (lineId, quantity) => {
         const next =
           quantity <= 0
-            ? get().items.filter((i) => i.variantId !== variantId)
+            ? get().items.filter((i) => cartLineId(i) !== lineId)
             : get().items.map((i) =>
-                i.variantId === variantId ? { ...i, quantity } : i
+                cartLineId(i) === lineId ? { ...i, quantity } : i
               );
         set({ items: next, ...computeTotals(next) });
       },

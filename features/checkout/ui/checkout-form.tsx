@@ -65,12 +65,8 @@ export function CheckoutForm() {
     setStep("payment");
   }
 
-  // TODO: MercadoPago Integration
-  // 1. Initialize MercadoPago SDK with public key
-  // 2. Create payment preference via API route
-  // 3. Redirect to MercadoPago checkout
-  // 4. Handle webhook callback for payment confirmation
-  // 5. Create order in DB after payment approval
+  // Order intake only: no payment is taken online yet. The order is created as
+  // pending and the owner contacts the customer to coordinate payment/delivery.
   async function handlePayment() {
     if (!shippingData || !shippingMethodId) return;
     setIsProcessing(true);
@@ -80,6 +76,7 @@ export function CheckoutForm() {
         items: items.map((item) => ({
           variantId: item.variantId,
           quantity: item.quantity,
+          grind: item.grind,
         })),
         shippingAddress: shippingData,
         email: shippingData.email,
@@ -94,7 +91,7 @@ export function CheckoutForm() {
         return;
       }
 
-      toast.success("Pedido confirmado", {
+      toast.success("Pedido recibido", {
         description: "Redirigiendo a la confirmación...",
       });
       clearCart();
@@ -137,7 +134,7 @@ export function CheckoutForm() {
             2
           </span>
           <span className={`text-sm font-medium ${step === "payment" ? "text-foreground" : "text-muted-foreground"}`}>
-            Pago
+            Confirmación
           </span>
         </div>
       </div>
@@ -152,7 +149,7 @@ export function CheckoutForm() {
           ) : (
             <div className="space-y-8">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-semibold">Pago</h2>
+                <h2 className="text-xl font-semibold">Confirmación</h2>
                 <Button
                   type="button"
                   variant="ghost"
@@ -181,18 +178,15 @@ export function CheckoutForm() {
                 </p>
               </div>
 
-              {/* MercadoPago placeholder — borderless */}
-              <div className="bg-muted p-10 text-center space-y-4">
-                <div className="w-12 h-12 mx-auto bg-muted-foreground/10 rounded-full flex items-center justify-center">
-                  <svg className="w-6 h-6 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-                  </svg>
-                </div>
-                <p className="text-muted-foreground">
-                  Integración con MercadoPago próximamente.
+              {/* Order intake note — no online payment yet */}
+              <div className="bg-muted p-8 space-y-3">
+                <p className="text-sm font-medium text-foreground">
+                  Recibimos tu pedido y no se cobra nada ahora.
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Por ahora, es un checkout de demostración.
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Nos vamos a comunicar con vos por WhatsApp o email para
+                  coordinar el pago, la molienda y la entrega o retiro. El café
+                  se prepara por encargo.
                 </p>
               </div>
 
@@ -205,7 +199,7 @@ export function CheckoutForm() {
                 aria-busy={isProcessing}
                 className="w-full"
               >
-                {isProcessing ? "Procesando..." : "Completar pedido (Demo)"}
+                {isProcessing ? "Enviando..." : "Confirmar pedido"}
               </Button>
             </div>
           )}
