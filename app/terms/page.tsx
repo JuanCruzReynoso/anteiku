@@ -62,13 +62,16 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold">5. Envíos</h2>
+            <h2 className="text-2xl font-semibold">5. Entregas</h2>
             <p className="text-muted-foreground">
-              Realizamos envíos a todo el país. Los tiempos de entrega son
-              estimados y pueden variar según la ubicación y disponibilidad de
-              stock. El costo de envío se calcula al momento de la compra y se
-              muestra antes de confirmar el pedido. El envío es gratuito para
-              compras superiores al monto indicado en nuestro sitio.
+              Hoy ofrecemos dos formas de entrega: retiro y envío particular
+              dentro de CABA y Zona Sur. No realizamos envíos al resto del país
+              por el momento.
+            </p>
+            <p className="text-muted-foreground">
+              El retiro no tiene costo y se coordina día y horario por WhatsApp.
+              El envío particular tampoco tiene una tarifa fija: el costo se
+              acuerda según la dirección antes de despachar el pedido.
             </p>
           </section>
 

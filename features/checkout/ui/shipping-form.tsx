@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { shippingSchema, type ShippingFormData } from "../lib/schema";
 import { getActiveShippingMethods, type ShippingMethod } from "../lib/shipping-actions";
+import { shippingCostState } from "../lib/shipping";
 import { getSavedAddresses } from "@/features/account/lib/actions";
 import { formatPrice } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -403,7 +404,9 @@ export function ShippingForm({ onSubmit, defaultValues }: ShippingFormProps) {
             onValueChange={setSelectedMethod}
             className="space-y-3"
           >
-            {shippingMethods.map((method) => (
+            {shippingMethods.map((method) => {
+              const costState = shippingCostState(method);
+              return (
               <Label
                 key={method.id}
                 className={`flex items-start gap-4 p-4 cursor-pointer transition-colors ${
@@ -417,7 +420,11 @@ export function ShippingForm({ onSubmit, defaultValues }: ShippingFormProps) {
                   <div className="flex items-center justify-between">
                     <p className="font-medium">{method.name}</p>
                     <p className="font-medium">
-                      {method.cost === 0 ? "Gratis" : formatPrice(method.cost)}
+                      {costState === "free"
+                        ? "Gratis"
+                        : costState === "quoted"
+                          ? "A coordinar"
+                          : formatPrice(method.cost)}
                     </p>
                   </div>
                   <p className="text-sm text-muted-foreground">{method.description}</p>
@@ -428,7 +435,8 @@ export function ShippingForm({ onSubmit, defaultValues }: ShippingFormProps) {
                   )}
                 </div>
               </Label>
-            ))}
+              );
+            })}
           </RadioGroup>
         )}
       </div>

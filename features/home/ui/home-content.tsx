@@ -125,13 +125,13 @@ export function HomeContent({ featured }: HomeContentProps) {
             className="mb-16"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
-              Lookbook
+              Próximamente
             </p>
             <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.03em]">
               Mr. Popo Igor
             </h2>
             <p className="text-sm text-muted-foreground mt-3">
-              Crossover — Edición limitada. Próximamente.
+              Crossover IGOR × Dragon Ball. Todavía no está a la venta.
             </p>
           </motion.div>
 

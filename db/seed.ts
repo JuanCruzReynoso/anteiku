@@ -28,24 +28,17 @@ const seedCategories = [
 
 const seedShipmentMethods = [
   {
-    name: "Retiro en local",
-    description: "Retirá gratis en nuestro local",
+    name: "Retiro",
+    description: "Coordinamos día y horario por WhatsApp.",
     cost: 0,
     estimatedDays: 0,
     active: true,
   },
   {
-    name: "Envío estándar",
-    description: "Envío a todo el país por Andreani",
-    cost: 2500,
-    estimatedDays: 5,
-    active: true,
-  },
-  {
-    name: "Envío express",
-    description: "Envío prioritario en 24-48hs",
-    cost: 5000,
-    estimatedDays: 2,
+    name: "Envío particular (CABA y Zona Sur)",
+    description: "Coordinamos el costo según la dirección.",
+    cost: 0,
+    estimatedDays: 3,
     active: true,
   },
 ];

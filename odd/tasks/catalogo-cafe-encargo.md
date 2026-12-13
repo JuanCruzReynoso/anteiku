@@ -32,6 +32,10 @@ Test runner: `pnpm test` (vitest)
 - **S15** — The shop opens on the category configured first (coffee), not on a mixed grid of everything. There is no "Todos" tab. A search without an explicit category covers every category, so a query is never silently scoped to the tab the visitor landed on.
 - **S16** — "Próximamente" is product intent, not a stock proxy: a `coming_soon` flag marks a design as unreleased. It wins over every other state, so an unreleased item is never labelled "Sin stock", and its purchase action is disabled on the product page.
 - **S17** — Site copy leads with coffee: home hero, featured heading, brand statement, footer, page metadata, Open Graph and the order email describe a made-to-order coffee business, not a geek merchandise store.
+- **S18** — The only delivery methods offered are pickup ("Retiro") and a private delivery ("Envío particular") limited to CABA and Zona Sur. Andreani and nationwide shipping are not offered.
+- **S19** — Checkout never charges shipping: there is no online payment, the private delivery has no fixed price, so the stored order total equals the subtotal after discounts and the summary line reads "Envío — A coordinar".
+- **S20** — The terms of service describe the real delivery options (pickup + private CABA/Zona Sur, cost agreed per address, no nationwide shipping), not "envíos a todo el país" with a computed cost.
+- **S21** — After placing an order, the checkout note and the confirmation page say the follow-up contact is to agree on the shipping, the date the batch is sent, and the payment — not to "coordinate everything".
 
 ## Tasks
 
@@ -131,3 +135,19 @@ Gashbell Perversito and White Pony Chomba were set to `inactive`; Mr. Popo Igor 
 Copy pass: the site still introduced itself as "Merchandise Geek & Café de Especialidad" in the layout metadata, OG images, footer, hero, brand statement and the order email. All of it now leads with the coffee business. Two real defects surfaced while doing it: the hero CTA pointed at `/shop?category=coffee` (the slug is `cafe`, so it silently fell back to the default), and the lookbook subtitle contained a leftover Chinese word (`Crossover限量`). Both fixed.
 
 Known gap left out of scope: `features/checkout/lib/actions.ts` has no explicit `coming_soon` guard. It is currently safe because those products have stock 0 and `made_to_order = false`, so the stock gate rejects them server-side, but that safety is incidental. A dedicated guard is the honest fix when apparel goes live.
+
+### L12 — User request (verbatim)
+
+por ahora el unico metodo de envio posible es retiro o envio particular caba / zona sur, andreani en un futuro aun no me di de alta
+
+ademas es posible hacer un cotizador de distancia? vengo cotizand basado en un aproximado calculando con didi moto envios, lo hace mi cuñado el envio, suelo confirmar el precio cuando ya hable con el cliente por wpp, ademas en el mensaje de nos comunicaremos al finalizar el pedido decis que es para acordar todo, y en realidad es para acordar envio fecha en la que se lo mando cuando llegue la tanda, y pago
+
+### L13 — Real shipping, no shipping charge, corrected follow-up copy
+
+The DB still promised "Envío estándar — Envío a todo el país por Andreani" ($2.500) and "Envío express — 24-48hs" ($5.000), with free shipping over $50.000. None of that was real. The shipment methods are now "Retiro" (cost 0, no delivery time) and "Envío particular (CABA y Zona Sur)" (cost 0, 3 days), applied to production in a transaction that asserts the row counts and refuses if any order references them.
+
+Since there is no online payment and the private delivery has no fixed price, checkout no longer adds shipping to the total: the stored total equals the subtotal after discounts, and the summary shows "Envío — A coordinar". `shippingCostState` decides the label — a real cost shows the price, a zero-cost pickup shows "Gratis", a zero-cost delivery with days shows "A coordinar" — pinned with 3 tests. The now-dead `FREE_SHIPPING_THRESHOLD` / `DEFAULT_SHIPPING_COST` constants and the shipping-cost math in `actions.ts` were removed.
+
+The follow-up copy said "coordinar el pago, la molienda y la entrega o retiro" / "acordar todo". The real conversation is about shipping, the date the batch is sent (when it is ready), and payment. Checkout note, confirmation page and the terms §5 were rewritten to say exactly that.
+
+Distance quoting is possible but deliberately postponed: it needs geocoding, a distance matrix and a DiDi Moto rate that is not fixed, and the price is still confirmed by WhatsApp — so it would replace a 30-second manual quote with infrastructure that still ends in the same WhatsApp message.

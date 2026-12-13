@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useCartStore } from "@/features/cart/lib/cart-store";
 import { formatPrice } from "@/lib/utils";
-import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/config";
-import { getActiveShippingMethods } from "@/features/checkout/lib/shipping-actions";
 import { CouponInput } from "./coupon-input";
 
 interface CouponDiscount {
@@ -27,20 +24,6 @@ export function OrderSummary({
 }: OrderSummaryProps) {
   const items = useCartStore((s) => s.items);
   const total = useCartStore((s) => s.total);
-  const [defaultShippingCost, setDefaultShippingCost] = useState(DEFAULT_SHIPPING_COST);
-
-  // Fetch cheapest active shipping method from DB on mount
-  useEffect(() => {
-    getActiveShippingMethods()
-      .then((methods) => {
-        if (methods.length > 0) {
-          setDefaultShippingCost(methods[0].cost);
-        }
-      })
-      .catch(() => {
-        // Fallback to config constant if fetch fails
-      });
-  }, []);
 
   // Calculate discount
   let discountAmount = 0;
@@ -54,12 +37,9 @@ export function OrderSummary({
 
   const subtotalAfterDiscount = total - discountAmount;
 
-  // Shipping calculation (free if coupon is free_shipping or subtotal >= threshold)
-  const freeShipping =
-    appliedCoupon?.type === "free_shipping" || subtotalAfterDiscount >= FREE_SHIPPING_THRESHOLD;
-  const shipping = freeShipping ? 0 : defaultShippingCost;
-
-  const grandTotal = subtotalAfterDiscount + shipping;
+  // Shipping is not part of the total: there is no online payment and the
+  // private delivery has no fixed price, so the cost is settled with the owner.
+  const grandTotal = subtotalAfterDiscount;
 
   return (
     <div className="space-y-6">
@@ -121,16 +101,9 @@ export function OrderSummary({
           </div>
         )}
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">Envio</span>
-          <span className="tabular-nums">
-            {shipping === 0 ? "Gratis" : formatPrice(shipping)}
-          </span>
+          <span className="text-muted-foreground">Envío</span>
+          <span className="text-muted-foreground">A coordinar</span>
         </div>
-        {shipping > 0 && (
-          <p className="text-xs text-muted-foreground">
-            Envio gratis en compras mayores a {formatPrice(FREE_SHIPPING_THRESHOLD)}
-          </p>
-        )}
         <div className="flex justify-between text-lg font-semibold pt-3">
           <span>Total</span>
           <span className="tabular-nums">{formatPrice(grandTotal)}</span>

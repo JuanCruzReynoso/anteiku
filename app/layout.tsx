@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Anteiku — Café de especialidad por encargo",
     description:
-      "Colección curada de tamagotchis, figuras, stickers, indumentaria y café de especialidad.",
+      "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método. Retiro o envío en CABA y Zona Sur.",
   },
   alternates: {
     canonical: siteUrl,

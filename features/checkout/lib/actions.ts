@@ -7,7 +7,6 @@ import { auth } from "@/auth";
 import { orderSchema, type OrderInput } from "./schema";
 import { sendOrderConfirmation } from "@/lib/email";
 import { grindLabel } from "@/features/product/lib/grind";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/config";
 
 // ─── Types ──────────────────────────────────────────────
 
@@ -242,16 +241,9 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
 
       const totalAfterDiscount = subtotal - discountAmount;
 
-      // 11. Calculate shipping (free if coupon is free_shipping or total >= threshold)
-      let shippingCost = shippingMethod.cost;
-      if (coupon?.type === "free_shipping") {
-        shippingCost = 0;
-      }
-      if (totalAfterDiscount >= FREE_SHIPPING_THRESHOLD) {
-        shippingCost = 0;
-      }
-
-      const total = totalAfterDiscount + shippingCost;
+      // 11. Shipping is never charged at checkout: the delivery cost is settled
+      // with the owner, so the stored total must match what the customer saw.
+      const total = totalAfterDiscount;
 
       // 11b. Persist grind choices so fulfillment knows how to prepare each bag
       const orderNotes = items
