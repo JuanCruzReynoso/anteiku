@@ -2,6 +2,10 @@ import { getActiveSubscriptionPlans } from "@/features/account/lib/subscription-
 import { formatPrice } from "@/lib/utils";
 import { SubscribeButton } from "@/features/account/ui/subscribe-button";
 
+// Plans live in the database and are read without any dynamic API, so Next
+// would prerender this page at build time and keep serving stale plans.
+export const dynamic = "force-dynamic";
+
 export default async function SubscriptionsPage() {
   const plans = await getActiveSubscriptionPlans();
 
