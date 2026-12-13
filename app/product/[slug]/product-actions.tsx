@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useCartStore } from "@/features/cart/lib/cart-store";
 import { formatPrice } from "@/lib/utils";
 import { GRIND_OPTIONS, grindHint } from "@/features/product/lib/grind";
+import { GrindIcon } from "@/features/product/ui/grind-icon";
 
 /** Compatible with DB products (category as object) */
 interface ProductActionsProduct {
@@ -89,23 +90,29 @@ export function ProductActions({ product, offersGrind = false }: ProductActionsP
           <h3 className="text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground">
             Molienda
           </h3>
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de molienda">
-            {GRIND_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                role="radio"
-                aria-checked={grind === option.value}
-                onClick={() => setGrind(option.value)}
-                className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.15em] font-medium transition-colors ${
-                  grind === option.value
-                    ? "bg-foreground text-background"
-                    : "bg-muted text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" role="radiogroup" aria-label="Tipo de molienda">
+            {GRIND_OPTIONS.map((option) => {
+              const active = grind === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setGrind(option.value)}
+                  className={`flex flex-col items-center justify-center gap-3 rounded-lg border px-3 py-4 transition-colors ${
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-transparent bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  <GrindIcon value={option.value} className="h-9 w-9" />
+                  <span className="text-[11px] uppercase tracking-[0.12em] font-medium text-center leading-tight">
+                    {option.label}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <p className="text-sm text-muted-foreground">{grindHint(grind)}</p>
           <p className="text-xs text-muted-foreground">
