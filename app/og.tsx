@@ -78,7 +78,7 @@ export default function OGImage() {
                 fontFamily: "sans-serif",
               }}
             >
-              Merchandise Geek & Café de Especialidad
+              Café de especialidad por encargo
             </span>
           </div>
         </div>

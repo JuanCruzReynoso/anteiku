@@ -112,6 +112,9 @@ export const products = pgTable("products", {
   featured: boolean("featured").notNull().default(false),
   // Sold "por encargo": orders are accepted without stock gating or decrementing.
   madeToOrder: boolean("made_to_order").notNull().default(false),
+  // Shown as a teaser: the design exists but cannot be bought yet. Product
+  // intent, not a stock signal, so it never reads as "sold out".
+  comingSoon: boolean("coming_soon").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

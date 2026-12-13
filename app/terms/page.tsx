@@ -45,8 +45,9 @@ export default function TermsPage() {
             <p className="text-muted-foreground">
               Todos los precios están expresados en pesos argentinos (ARS) e
               incluyen IVA salvo que se indique lo contrario. Los precios pueden
-              cambiar sin previo aviso. El pago se realiza a través de
-              MercadoPago y está sujeto a sus términos y condiciones.
+              cambiar sin previo aviso. No se cobra ningún pago online: al hacer
+              el pedido no se debita nada y el pago se acuerda directamente con
+              nosotros por WhatsApp o email.
             </p>
           </section>
 
@@ -62,13 +63,16 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold">5. Envíos</h2>
+            <h2 className="text-2xl font-semibold">5. Entregas</h2>
             <p className="text-muted-foreground">
-              Realizamos envíos a todo el país. Los tiempos de entrega son
-              estimados y pueden variar según la ubicación y disponibilidad de
-              stock. El costo de envío se calcula al momento de la compra y se
-              muestra antes de confirmar el pedido. El envío es gratuito para
-              compras superiores al monto indicado en nuestro sitio.
+              Hoy ofrecemos dos formas de entrega: retiro y envío particular
+              dentro de CABA y Zona Sur. No realizamos envíos al resto del país
+              por el momento.
+            </p>
+            <p className="text-muted-foreground">
+              El retiro no tiene costo y se coordina día y horario por WhatsApp.
+              El envío particular tampoco tiene una tarifa fija: el costo se
+              acuerda según la dirección antes de despachar el pedido.
             </p>
           </section>
 
@@ -78,8 +82,8 @@ export default function TermsPage() {
               Si no está satisfecho con su compra, puede solicitar una
               devolución dentro de los 30 días posteriores a la recepción del
               pedido. El producto debe estar sin usar, en su empaque original y
-              con todos los accesorios. Los reembolsos se procesan a través del
-              mismo método de pago utilizado en la compra.
+              con todos los accesorios. El reembolso se acuerda y procesa con el
+              mismo medio de pago, coordinado directamente con nosotros.
             </p>
             <p className="text-muted-foreground">
               Para iniciar una devolución, contáctenos a través de nuestro

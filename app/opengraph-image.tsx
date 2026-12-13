@@ -48,7 +48,7 @@ export default function Image() {
             marginTop: 8,
           }}
         >
-          Merchandise Geek & Café de Especialidad
+          Café de especialidad por encargo
         </div>
       </div>
     ),

@@ -21,7 +21,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Merchandise geek premium y café de especialidad.
+              Café de especialidad por encargo, tostado en pequeños lotes.
             </p>
           </section>
 
@@ -33,10 +33,26 @@ export function Footer() {
             <ul className="space-y-3">
               <li>
                 <Link
-                  href="/shop"
+                  href="/shop?category=cafe"
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Todos los productos
+                  Café
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/shop?category=apparel"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Apparel
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/subscriptions"
+                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Suscripciones
                 </Link>
               </li>
             </ul>

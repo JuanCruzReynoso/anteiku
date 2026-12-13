@@ -28,24 +28,17 @@ const seedCategories = [
 
 const seedShipmentMethods = [
   {
-    name: "Retiro en local",
-    description: "Retirá gratis en nuestro local",
+    name: "Retiro",
+    description: "Coordinamos día y horario por WhatsApp.",
     cost: 0,
     estimatedDays: 0,
     active: true,
   },
   {
-    name: "Envío estándar",
-    description: "Envío a todo el país por Andreani",
-    cost: 2500,
-    estimatedDays: 5,
-    active: true,
-  },
-  {
-    name: "Envío express",
-    description: "Envío prioritario en 24-48hs",
-    cost: 5000,
-    estimatedDays: 2,
+    name: "Envío particular (CABA y Zona Sur)",
+    description: "Coordinamos el costo según la dirección.",
+    cost: 0,
+    estimatedDays: 3,
     active: true,
   },
 ];
@@ -129,7 +122,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/whitepony-chomba.png"],
     basePrice: 35000,
-    status: "active",
+    status: "inactive",
     featured: false,
     madeToOrder: false,
     variants: [
@@ -150,6 +143,7 @@ const seedProducts = [
     status: "active",
     featured: false,
     madeToOrder: false,
+    comingSoon: true,
     variants: [
       { name: "Blanco / S", sku: "HAR-WHT-S", price: 22000, stock: 0, options: { color: "Blanco", size: "S" } },
       { name: "Blanco / M", sku: "HAR-WHT-M", price: 22000, stock: 0, options: { color: "Blanco", size: "M" } },
@@ -168,6 +162,7 @@ const seedProducts = [
     status: "active",
     featured: false,
     madeToOrder: false,
+    comingSoon: true,
     variants: [
       { name: "Rosa / S", sku: "MPI-PNK-S", price: 25000, stock: 0, options: { color: "Rosa", size: "S" } },
       { name: "Rosa / M", sku: "MPI-PNK-M", price: 25000, stock: 0, options: { color: "Rosa", size: "M" } },
@@ -183,7 +178,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/gashbell-perversito-remera.png"],
     basePrice: 22000,
-    status: "active",
+    status: "inactive",
     featured: false,
     madeToOrder: false,
     variants: [

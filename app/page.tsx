@@ -14,7 +14,7 @@ export default async function Home() {
     name: "Anteiku",
     url: siteUrl,
     logo: `${siteUrl}/logo-color.png`,
-    description: "Merchandise geek premium y café de especialidad.",
+    description: "Café de especialidad por encargo, tostado en pequeños lotes.",
   };
 
   const websiteLd = {

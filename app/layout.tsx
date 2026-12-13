@@ -24,25 +24,25 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Anteiku — Merchandise Geek & Café de Especialidad",
+    default: "Anteiku — Café de especialidad por encargo",
     template: "%s | Anteiku",
   },
   description:
-    "Colección curada de tamagotchis, figuras, stickers, indumentaria y café de especialidad. Estética minimalista premium con cultura callejera japonesa.",
+    "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método de extracción. Retiro o envío coordinado por WhatsApp.",
   openGraph: {
     type: "website",
     locale: "es_AR",
     url: siteUrl,
     siteName: "Anteiku",
-    title: "Anteiku — Merchandise Geek & Café de Especialidad",
+    title: "Anteiku — Café de especialidad por encargo",
     description:
-      "Colección curada de tamagotchis, figuras, stickers, indumentaria y café de especialidad. Estética minimalista premium con cultura callejera japonesa.",
+      "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método de extracción. Retiro o envío coordinado por WhatsApp.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anteiku — Merchandise Geek & Café de Especialidad",
+    title: "Anteiku — Café de especialidad por encargo",
     description:
-      "Colección curada de tamagotchis, figuras, stickers, indumentaria y café de especialidad.",
+      "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método. Retiro o envío en CABA y Zona Sur.",
   },
   alternates: {
     canonical: siteUrl,

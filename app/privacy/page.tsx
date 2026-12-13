@@ -38,8 +38,8 @@ export default function PrivacyPage() {
                 Dirección de envío y facturación
               </li>
               <li>
-                Información de pago (procesada de forma segura a través de
-                MercadoPago)
+                Datos de contacto para coordinar el pago con nosotros (no se
+                procesan pagos en el sitio)
               </li>
               <li>
                 Historial de pedidos y preferencias
@@ -95,9 +95,6 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Auth.js:</strong> Gestión de sesiones y autenticación.
-              </li>
-              <li>
-                <strong>MercadoPago:</strong> Procesamiento de pagos (próximamente).
               </li>
               <li>
                 <strong>Vercel:</strong> Alojamiento y despliegue del sitio.
