@@ -10,7 +10,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
   title: "Tienda",
-  description: "Explorá nuestra colección de merchandise geek y café de especialidad.",
+  description: "Café de especialidad por encargo: elegí variedad, presentación y molienda.",
   alternates: {
     canonical: `${APP_URL}/shop`,
   },
@@ -43,9 +43,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       ? searched
       : searched.filter((p) => p.categoryId && categoryMap.get(p.categoryId) === activeCategory);
 
+  // Only offer a filter for categories that actually have products on sale, so
+  // an empty category never shows up as a dead tab.
+  const categoriesWithProducts = new Set(allProducts.map((p) => p.categoryId));
   const filterTabs = [
     { label: "Todos", value: "all" },
-    ...allCategories.map((c) => ({ label: c.name, value: c.slug })),
+    ...allCategories
+      .filter((c) => categoriesWithProducts.has(c.id))
+      .map((c) => ({ label: c.name, value: c.slug })),
   ];
 
   const limitedProducts = filtered.slice(0, SEARCH_RESULTS_LIMIT);

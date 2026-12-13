@@ -44,6 +44,7 @@ export default async function EditProductPage({ params }: Props) {
           categoryId: product.categoryId,
           status: product.status,
           featured: product.featured,
+          madeToOrder: product.madeToOrder,
           images: (product.images as string[]) ?? [],
         }}
       />

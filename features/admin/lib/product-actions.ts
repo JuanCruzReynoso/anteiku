@@ -86,6 +86,7 @@ export async function createProduct(data: {
   categoryId: string;
   status: "active" | "inactive" | "draft";
   featured: boolean;
+  madeToOrder?: boolean;
   images: string[];
 }) {
   const validated = productSchema.safeParse(data);
@@ -97,6 +98,7 @@ export async function createProduct(data: {
     .insert(products)
     .values({
       ...validated.data,
+      madeToOrder: validated.data.madeToOrder ?? false,
     })
     .returning();
   revalidatePath("/admin/products");
@@ -113,6 +115,7 @@ export async function updateProduct(
     categoryId?: string;
     status?: "active" | "inactive" | "draft";
     featured?: boolean;
+    madeToOrder?: boolean;
     images?: string[];
   }
 ) {
@@ -254,6 +257,7 @@ export async function cloneProduct(
       images: product.images,
       status: "draft",
       featured: product.featured,
+      madeToOrder: product.madeToOrder,
     })
     .returning();
 

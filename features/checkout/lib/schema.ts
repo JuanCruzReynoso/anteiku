@@ -22,6 +22,7 @@ export const orderSchema = z.object({
       z.object({
         variantId: z.string().uuid(),
         quantity: z.number().int().positive(),
+        grind: z.string().optional(),
       })
     )
     .min(1, "El carrito está vacío"),

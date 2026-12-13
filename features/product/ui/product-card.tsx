@@ -19,8 +19,21 @@ export interface ProductCardProduct {
   slug: string;
   images: string[];
   category?: { name: string } | string | null;
-  variants: { price: number }[];
+  variants: { price: number; stock?: number }[];
   discounts?: Discount[];
+  madeToOrder?: boolean;
+}
+
+/**
+ * A product is sold out when every variant is known to be at zero stock.
+ * Made-to-order products are never sold out, and products without stock data
+ * are never marked, so legacy callers keep rendering normally.
+ */
+export function isSoldOut(product: ProductCardProduct): boolean {
+  if (product.madeToOrder) return false;
+  if (product.variants.length === 0) return false;
+  const stockKnown = product.variants.every((v) => typeof v.stock === "number");
+  return stockKnown && product.variants.every((v) => (v.stock as number) <= 0);
 }
 
 interface ProductCardProps {
@@ -39,6 +52,7 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
   const { minPrice, hasVariants, hasRealImage } = getProductDisplayData(product);
   const categoryName = resolveCategoryName(product.category);
   const prefersReduced = useReducedMotion();
+  const soldOut = isSoldOut(product);
 
   // Check for discounts
   const discounted = getLowestDiscountedPrice(
@@ -63,7 +77,9 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
               alt={product.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                soldOut ? "opacity-70 saturate-[0.35]" : ""
+              }`}
               priority={priority}
             />
           ) : (
@@ -83,6 +99,19 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
                 : `-${formatPrice(discounted.discount.value)}`}
             </div>
           )}
+
+          {/* Sold out — a quiet shade, the product stays visible */}
+          {soldOut && (
+            <>
+              <div
+                className="absolute inset-0 bg-background/30"
+                aria-hidden="true"
+              />
+              <span className="absolute top-2 right-2 rounded-sm bg-background/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-sm">
+                Sin stock
+              </span>
+            </>
+          )}
         </div>
 
         {/* Info — editorial style */}
@@ -101,7 +130,11 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
                 </p>
               </>
             ) : (
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">
+              <p
+                className={`text-xs uppercase tracking-wider ${
+                  soldOut ? "text-muted-foreground/60" : "text-muted-foreground"
+                }`}
+              >
                 {hasVariants
                   ? `Desde ${formatPrice(minPrice)}`
                   : formatPrice(minPrice)}

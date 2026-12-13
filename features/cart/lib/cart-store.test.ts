@@ -20,7 +20,7 @@ const localStorageMock = (() => {
 Object.defineProperty(globalThis, "localStorage", { value: localStorageMock });
 
 // Must import AFTER the mock is in place
-const { useCartStore } = await import("./cart-store");
+const { useCartStore, cartLineId } = await import("./cart-store");
 
 // ─── Helpers ────────────────────────────────────────────
 
@@ -197,6 +197,45 @@ describe("Cart Store", () => {
 
       const { items } = useCartStore.getState();
       expect(items).toHaveLength(0);
+    });
+  });
+
+  describe("grind lines", () => {
+    it("keeps the same variant with different grinds as separate lines", () => {
+      const { addItem } = useCartStore.getState();
+      addItem(baseItem({ variantId: "v-001", grind: "grano", stock: null }), 1);
+      addItem(baseItem({ variantId: "v-001", grind: "espresso", stock: null }), 1);
+
+      const { items, itemCount } = useCartStore.getState();
+      expect(items).toHaveLength(2);
+      expect(itemCount).toBe(2);
+    });
+
+    it("merges the same variant and grind", () => {
+      const { addItem } = useCartStore.getState();
+      addItem(baseItem({ variantId: "v-001", grind: "grano", stock: null }), 1);
+      addItem(baseItem({ variantId: "v-001", grind: "grano", stock: null }), 2);
+
+      const { items, itemCount } = useCartStore.getState();
+      expect(items).toHaveLength(1);
+      expect(itemCount).toBe(3);
+    });
+
+    it("removes only the selected grind line", () => {
+      const { addItem, removeItem } = useCartStore.getState();
+      addItem(baseItem({ variantId: "v-001", grind: "grano", stock: null }), 1);
+      addItem(baseItem({ variantId: "v-001", grind: "espresso", stock: null }), 1);
+
+      removeItem(cartLineId({ variantId: "v-001", grind: "grano" }));
+
+      const { items } = useCartStore.getState();
+      expect(items).toHaveLength(1);
+      expect(items[0].grind).toBe("espresso");
+    });
+
+    it("falls back to the variantId when there is no grind", () => {
+      expect(cartLineId({ variantId: "v-001" })).toBe("v-001");
+      expect(cartLineId({ variantId: "v-001", grind: "moka" })).toBe("v-001::moka");
     });
   });
 });

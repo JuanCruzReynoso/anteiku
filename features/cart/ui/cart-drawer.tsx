@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useCartStore } from "../lib/cart-store";
+import { useCartStore, cartLineId } from "../lib/cart-store";
+import { grindLabel } from "@/features/product/lib/grind";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import {
@@ -62,7 +63,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
               <AnimatePresence mode="popLayout">
                 {items.map((item) => (
                   <motion.article
-                    key={item.variantId}
+                    key={cartLineId(item)}
                     layout
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -94,6 +95,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                       <h3 className="text-sm font-medium">{item.name}</h3>
                       <p className="text-xs text-muted-foreground">
                         {item.variantName}
+                        {item.grind && ` · ${grindLabel(item.grind)}`}
                       </p>
                       {"stock" in item && item.stock === 0 && (
                         <p className="text-xs text-destructive font-medium mt-1">
@@ -109,7 +111,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                           variant="outline"
                           size="icon-sm"
                           onClick={() =>
-                            updateQuantity(item.variantId, item.quantity - 1)
+                            updateQuantity(cartLineId(item), item.quantity - 1)
                           }
                           aria-label={`Disminuir cantidad de ${item.name}`}
                         >
@@ -122,7 +124,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                           variant="outline"
                           size="icon-sm"
                           onClick={() =>
-                            updateQuantity(item.variantId, item.quantity + 1)
+                            updateQuantity(cartLineId(item), item.quantity + 1)
                           }
                           aria-label={`Aumentar cantidad de ${item.name}`}
                         >
@@ -138,7 +140,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => removeItem(item.variantId)}
+                          onClick={() => removeItem(cartLineId(item))}
                           aria-label={`Quitar ${item.name} del carrito`}
                         >
                           Quitar
@@ -165,7 +167,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                 className="w-full"
                 render={<Link href="/checkout" onClick={onClose} />}
               >
-                Finalizar compra
+                Finalizar pedido
               </Button>
             </footer>
           </>

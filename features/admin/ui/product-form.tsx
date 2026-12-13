@@ -37,6 +37,7 @@ interface ProductFormProps {
     categoryId: string | null;
     status: string;
     featured: boolean;
+    madeToOrder: boolean;
     images: string[];
   };
 }
@@ -66,6 +67,7 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
       categoryId: initialData?.categoryId ?? "",
       status: (initialData?.status as "active" | "inactive" | "draft") ?? "active",
       featured: initialData?.featured ?? false,
+      madeToOrder: initialData?.madeToOrder ?? false,
       images: initialData?.images ?? [],
     },
   });
@@ -261,8 +263,8 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
         </div>
       </div>
 
-      {/* Status + Featured */}
-      <div className="grid grid-cols-2 gap-4">
+      {/* Status + Featured + Made to order */}
+      <div className="grid grid-cols-3 gap-4">
         <div>
           <Label htmlFor="status" className="block text-sm font-medium mb-1">
             Estado
@@ -297,6 +299,21 @@ export function ProductForm({ categories, initialData }: ProductFormProps) {
               )}
             />
             <span className="text-sm font-medium">Destacado</span>
+          </Label>
+        </div>
+        <div className="flex items-end pb-1">
+          <Label className="flex items-center gap-2 cursor-pointer">
+            <Controller
+              control={control}
+              name="madeToOrder"
+              render={({ field }) => (
+                <Checkbox
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              )}
+            />
+            <span className="text-sm font-medium">Por encargo</span>
           </Label>
         </div>
       </div>
