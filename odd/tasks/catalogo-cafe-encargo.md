@@ -1,6 +1,6 @@
 # catalogo-cafe-encargo
 
-Objective: make the storefront reflect the real catalog — coffee only, sold made-to-order — and hide merchandise until real stock exists.
+Objective: make the storefront reflect the real catalog — coffee sold made-to-order — with merchandise visible but sold out until real stock exists.
 Branch: `feat/catalogo-cafe-encargo`
 Delivery: single PR (small, pre-launch)
 Test runner: `pnpm test` (vitest)
@@ -15,8 +15,8 @@ Test runner: `pnpm test` (vitest)
   - "1/2 kg (500g)" — $36.000
   - "1 kg" — $58.000
 - **S3** — Coffee is sold made-to-order: placing an order must never be blocked or capped by stock, and must not decrement stock.
-- **S4** — Merchandise is hidden but preserved: the 4 apparel products and the 2 notebooks become `inactive` (not deleted).
-- **S5** — The storefront exposes only the Café category; inactive categories must not appear as filters.
+- **S4** — Merchandise stays visible but sold out: the 4 apparel products remain `active` with every variant at stock 0 and show "Sin stock" in the grid and on the product page. The 2 notebooks stay `inactive` (preserved, not deleted).
+- **S5** — The storefront exposes the Café and Apparel categories; inactive categories must not appear as filters.
 - **S6** — Checkout communicates intake, not payment: the customer is told the order was received and that the owner will contact them to coordinate payment and delivery. No "demo"/"payment" wording.
 - **S7** — Subscriptions reflect real coffee: three monthly plans, one per presentation, with a 10% subscription discount.
   - "Café 250g" — $21.600/mes
@@ -25,24 +25,29 @@ Test runner: `pnpm test` (vitest)
 - **S8** — `db/seed.ts` stays aligned with the real catalog so a fresh environment matches production.
 - **S9** — Coffee products let the customer choose a grind by extraction method ("En grano", "Espresso", "Moka / Italiana", "Prensa francesa", "V60 / Chemex", "Aeropress", "Cold brew"), with a short hint explaining which one fits. The choice travels with the cart line and is stored on the order.
 - **S10** — Real product photos are the ones from the anteiku-totem project (`bourbon-brasil.jpg`, `italian-blend.jpg`). The previous `cafe-anteiku-*.png` bags were mocks and are removed.
+- **S11** — Subscription plans are read at request time, so a plan renamed or repriced in the database shows up without redeploying.
 
 ## Tasks
 
 | ID | Spec | Route | Status | Evidence |
 |----|------|-------|--------|----------|
-| T1 | S4, S5 | inline | done | categories `active=false`, `getAllCategories` filters active, 6 products inactive |
+| T1 | S5 | inline | done | categories filtered by `active`, `getAllCategories` filters active |
 | T2 | S1, S2, S10 | inline | done | Bourbon + Italian Blend, 250/500/1kg @ 24k/36k/58k, real JPGs copied |
 | T3 | S3 | inline | done | `products.made_to_order` added, checkout skips stock gate/decrement |
 | T4 | S6 | inline | done | checkout + confirmation copy, "Recibido" |
 | T5 | S7 | inline | done | 3 plans updated/inserted in DB and seed |
 | T6 | S8 | inline | done | `db/seed.ts` rewritten |
 | T7 | S9 | inline | done | `features/product/lib/grind.ts`, product page selector, cart line + order notes |
+| T8 | S4, S5 | inline | done | apparel `active` with stock 0, `isSoldOut` badge in `product-card.tsx`, seed aligned (commit pending) |
+| T9 | S11 | inline | done | `export const dynamic = "force-dynamic"` on `app/subscriptions/page.tsx` (a410a7c) |
 
 ## Verification
 
 - `npx tsc --noEmit` — clean.
 - `npx vitest run` — 302/302 passing.
-- DB (Supabase `ca-central-1`) read-back: 2 active coffee products, 3 variants each, apparel/notebooks inactive, 1 active category, 3 plans.
+- `npx vitest run features/product/ui/product-card.test.ts` — 5/5 passing.
+- DB (Supabase `ca-central-1`) read-back: 2 active made-to-order coffee products, 4 active apparel products with 0 stocked variants, 2 inactive notebooks, categories `cafe(on)` and `apparel(on)`, 3 plans.
+- Production incident: the deploy was serving `/products/bourbon-brasil.jpg` 404s and stale plans because the assets/code were never deployed and `app/subscriptions` was prerendered at build. Both addressed here.
 
 
 ## Log
@@ -58,3 +63,20 @@ me das una mano para cambiar e stock de anteiku para dejar solo lo que realmente
 - Real prices come from the public order form (viewform), not invented.
 - Two subscription plans (250g / 500g), 10% discount assumed and pending confirmation.
 - Format (grano/molido) deferred to the WhatsApp coordination step for this iteration.
+
+### L3 — User correction (verbatim)
+
+para que no quede trunco, las remeras en lugar de inactive podrian figurar sin stock
+
+### L4 — Requirement change applied
+
+S4 and S5 rewritten: apparel becomes visible and sold out (`active`, stock 0) instead of hidden; notebooks stay `inactive`. Production DB updated in a transaction (guarded on `orders = 0`), `db/seed.ts` aligned, and `product-card.tsx` gained a sold-out state so the grid says "Sin stock" before the customer opens the product.
+
+### L5 — Production incident found and fixed
+
+Two symptoms reported in production: coffee images 404 and subscriptions still showing the old plans.
+
+- Images: the database pointed at `/products/bourbon-brasil.jpg` and `/products/italian-blend.jpg`, which only exist on the feature branch. `master` still shipped the mock PNGs. Cause: the data migration was applied before the code was deployed.
+- Plans: `app/subscriptions/page.tsx` reads the database without `auth()`, `cookies()` or `searchParams`, so Next prerendered it at build time and kept serving the plans that existed during that build. The product page was already `force-dynamic`, which is why the catalog updated but the plans did not.
+
+Also re-based this work onto `master` (it was stacked on unmerged `feat/damien-404-game`), which dropped the dependency on `components/mascot/__tests__/touchpoint-integration.test.tsx` — that test only exists on the mascot branch.

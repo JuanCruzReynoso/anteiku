@@ -6,11 +6,12 @@ import { categories, products, variants, shipmentMethods, subscriptionPlans } fr
 // Prices are ARS integers (no cents — ARS doesn't use decimal subdivision).
 //
 // Real state: coffee is sold made-to-order ("por encargo"). Merchandise is
-// kept in the catalog but inactive until there is real stock and photos.
+// visible in the storefront but shows as sold out (stock 0) until real stock
+// and photos exist. Notebooks stay inactive for now.
 
 const seedCategories = [
   { name: "Café Especial", slug: "cafe", description: "Café de especialidad", active: true, sortOrder: 0 },
-  { name: "Apparel", slug: "apparel", description: "Ropa y accesorios", active: false, sortOrder: 1 },
+  { name: "Apparel", slug: "apparel", description: "Ropa y accesorios", active: true, sortOrder: 1 },
   { name: "Notebooks", slug: "notebooks", description: "Cuadernos y libretas", active: false, sortOrder: 2 },
 ];
 
@@ -117,7 +118,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/whitepony-chomba.png"],
     basePrice: 35000,
-    status: "inactive",
+    status: "active",
     featured: false,
     madeToOrder: false,
     variants: [
@@ -135,7 +136,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/hisoka-almendra-remera.png"],
     basePrice: 22000,
-    status: "inactive",
+    status: "active",
     featured: false,
     madeToOrder: false,
     variants: [
@@ -153,7 +154,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/mrpopo-igor-remera.png"],
     basePrice: 25000,
-    status: "inactive",
+    status: "active",
     featured: false,
     madeToOrder: false,
     variants: [
@@ -171,7 +172,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/gashbell-perversito-remera.png"],
     basePrice: 22000,
-    status: "inactive",
+    status: "active",
     featured: false,
     madeToOrder: false,
     variants: [

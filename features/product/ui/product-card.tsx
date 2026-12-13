@@ -19,8 +19,21 @@ export interface ProductCardProduct {
   slug: string;
   images: string[];
   category?: { name: string } | string | null;
-  variants: { price: number }[];
+  variants: { price: number; stock?: number }[];
   discounts?: Discount[];
+  madeToOrder?: boolean;
+}
+
+/**
+ * A product is sold out when every variant is known to be at zero stock.
+ * Made-to-order products are never sold out, and products without stock data
+ * are never marked, so legacy callers keep rendering normally.
+ */
+export function isSoldOut(product: ProductCardProduct): boolean {
+  if (product.madeToOrder) return false;
+  if (product.variants.length === 0) return false;
+  const stockKnown = product.variants.every((v) => typeof v.stock === "number");
+  return stockKnown && product.variants.every((v) => (v.stock as number) <= 0);
 }
 
 interface ProductCardProps {
@@ -39,6 +52,7 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
   const { minPrice, hasVariants, hasRealImage } = getProductDisplayData(product);
   const categoryName = resolveCategoryName(product.category);
   const prefersReduced = useReducedMotion();
+  const soldOut = isSoldOut(product);
 
   // Check for discounts
   const discounted = getLowestDiscountedPrice(
@@ -83,6 +97,13 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
                 : `-${formatPrice(discounted.discount.value)}`}
             </div>
           )}
+
+          {/* Sold out — the product stays visible, it just can't be bought */}
+          {soldOut && (
+            <div className="absolute inset-x-0 bottom-0 bg-background/90 py-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              Sin stock
+            </div>
+          )}
         </div>
 
         {/* Info — editorial style */}
@@ -102,9 +123,11 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
               </>
             ) : (
               <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                {hasVariants
-                  ? `Desde ${formatPrice(minPrice)}`
-                  : formatPrice(minPrice)}
+                {soldOut
+                  ? "Sin stock"
+                  : hasVariants
+                    ? `Desde ${formatPrice(minPrice)}`
+                    : formatPrice(minPrice)}
               </p>
             )}
           </div>
