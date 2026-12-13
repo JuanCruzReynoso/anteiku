@@ -151,3 +151,17 @@ Since there is no online payment and the private delivery has no fixed price, ch
 The follow-up copy said "coordinar el pago, la molienda y la entrega o retiro" / "acordar todo". The real conversation is about shipping, the date the batch is sent (when it is ready), and payment. Checkout note, confirmation page and the terms §5 were rewritten to say exactly that.
 
 Distance quoting is possible but deliberately postponed: it needs geocoding, a distance matrix and a DiDi Moto rate that is not fixed, and the price is still confirmed by WhatsApp — so it would replace a 30-second manual quote with infrastructure that still ends in the same WhatsApp message.
+
+### L14 — User feedback (verbatim)
+
+las frases que elegiste son malisimas son litetral el criterio que te di no unas frasesd que sumen al feed de la landing
+
+saca la frase de la ropa, el resto esta ok
+
+en el selector de molienda podriamos poner ilustraciones svg simples en linea blanca de cada metodo?
+
+### L15 — Home copy, direction A, grind line-art
+
+The first copy pass was product copy, not landing copy: it listed specs ("tostado en lotes, molido para tu método") instead of giving a reason to stay. Replaced with direction A, built on the real differentiator — no stock, roasted per order. Hero: "El café se tuesta cuando lo pedís. / Lotes chicos. Molienda a tu medida. Sin stock de relleno." Brand statement heading: "No hay stock. Hay pedidos." followed by the process-in-actitud paragraph; the clothing sentence was removed on request.
+
+Grind selector no longer a pill row: it is a card grid with one line-art SVG diagram per method (grano, espresso, moka, prensa francesa, V60, aeropress, cold brew) in `features/product/ui/grind-icon.tsx`, stroke-only on a 48x48 grid, using `currentColor` so the selected card reads white-on-dark.

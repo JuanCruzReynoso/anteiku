@@ -44,9 +44,9 @@ export function HomeContent({ featured }: HomeContentProps) {
                 <GlitchTitle />
               </h1>
               <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto leading-relaxed tracking-wide">
-                Café de especialidad por encargo.
+                El café se tuesta cuando lo pedís.
                 <br className="hidden md:block" />
-                Tostado en pequeños lotes, molido para tu método.
+                Lotes chicos. Molienda a tu medida. Sin stock de relleno.
               </p>
             </div>
 
@@ -205,12 +205,13 @@ export function HomeContent({ featured }: HomeContentProps) {
             variants={slideUp}
           >
             <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.03em] mb-10">
-              Tostamos café. Lo demás viene después.
+              No hay stock. Hay pedidos.
             </h2>
             <p className="text-muted-foreground leading-relaxed text-lg">
-              El café es el centro: dos variedades, tuestes chicos y molienda
-              según tu método. La indumentaria y los objetos llegan cuando están
-              a la altura. Si algo no cumple el estándar, no entra al catálogo.
+              No hay estantería con bolsas esperando. Prendemos el tostador
+              cuando entra tu pedido, molemos para tu método y te avisamos
+              cuando la tanda está lista. Por eso el café llega en su punto — y
+              por eso no hay dos lotes iguales. El café ya lo está.
             </p>
           </motion.div>
         </div>
