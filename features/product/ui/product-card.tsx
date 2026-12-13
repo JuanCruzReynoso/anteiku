@@ -77,7 +77,9 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
               alt={product.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
+                soldOut ? "opacity-70 saturate-[0.35]" : ""
+              }`}
               priority={priority}
             />
           ) : (
@@ -98,11 +100,17 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
             </div>
           )}
 
-          {/* Sold out — the product stays visible, it just can't be bought */}
+          {/* Sold out — a quiet shade, the product stays visible */}
           {soldOut && (
-            <div className="absolute inset-x-0 bottom-0 bg-background/90 py-2 text-center text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Sin stock
-            </div>
+            <>
+              <div
+                className="absolute inset-0 bg-background/30"
+                aria-hidden="true"
+              />
+              <span className="absolute top-2 right-2 rounded-sm bg-background/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-sm">
+                Sin stock
+              </span>
+            </>
           )}
         </div>
 
@@ -122,12 +130,14 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
                 </p>
               </>
             ) : (
-              <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                {soldOut
-                  ? "Sin stock"
-                  : hasVariants
-                    ? `Desde ${formatPrice(minPrice)}`
-                    : formatPrice(minPrice)}
+              <p
+                className={`text-xs uppercase tracking-wider ${
+                  soldOut ? "text-muted-foreground/60" : "text-muted-foreground"
+                }`}
+              >
+                {hasVariants
+                  ? `Desde ${formatPrice(minPrice)}`
+                  : formatPrice(minPrice)}
               </p>
             )}
           </div>

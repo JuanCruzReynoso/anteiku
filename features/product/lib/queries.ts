@@ -2,13 +2,15 @@ import { db } from "@/db";
 import { products, categories, variants, discounts } from "@/db/schema";
 import { eq, desc, and, gte, lte, or, isNull, sql } from "drizzle-orm";
 import { FEATURED_LIMIT, SEARCH_RESULTS_LIMIT } from "@/lib/config";
+import { sortForStorefront } from "./storefront-order";
 
 export async function getAllProducts() {
-  return db.query.products.findMany({
+  const rows = await db.query.products.findMany({
     orderBy: [desc(products.createdAt)],
     where: eq(products.status, "active"),
     with: { category: true, variants: true, discounts: true },
   });
+  return sortForStorefront(rows);
 }
 
 export async function getProductBySlug(slug: string) {

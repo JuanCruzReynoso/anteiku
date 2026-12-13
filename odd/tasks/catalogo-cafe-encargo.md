@@ -26,6 +26,9 @@ Test runner: `pnpm test` (vitest)
 - **S9** — Coffee products let the customer choose a grind by extraction method ("En grano", "Espresso", "Moka / Italiana", "Prensa francesa", "V60 / Chemex", "Aeropress", "Cold brew"), with a short hint explaining which one fits. The choice travels with the cart line and is stored on the order.
 - **S10** — Real product photos are the ones from the anteiku-totem project (`bourbon-brasil.jpg`, `italian-blend.jpg`). The previous `cafe-anteiku-*.png` bags were mocks and are removed.
 - **S11** — Subscription plans are read at request time, so a plan renamed or repriced in the database shows up without redeploying.
+- **S12** — Coffee is the protagonist of the shop: the grid opens with coffee regardless of which product row is newer. Order is category order, then featured, then newest.
+- **S13** — Out-of-stock merchandise is shown with a subtle shade and a quiet "Sin stock" label that follows the existing card style, and the price stays visible but muted.
+- **S14** — The shop filter never offers a category with no products on sale.
 
 ## Tasks
 
@@ -40,6 +43,7 @@ Test runner: `pnpm test` (vitest)
 | T7 | S9 | inline | done | `features/product/lib/grind.ts`, product page selector, cart line + order notes |
 | T8 | S4, S5 | inline | done | apparel `active` with stock 0, `isSoldOut` badge in `product-card.tsx`, seed aligned (commit pending) |
 | T9 | S11 | inline | done | `export const dynamic = "force-dynamic"` on `app/subscriptions/page.tsx` (a410a7c) |
+| T10 | S12, S13, S14 | inline | done | `features/product/lib/storefront-order.ts` + 5 tests, `product-card.tsx` shade/label, shop tabs filtered by available products |
 
 ## Verification
 
@@ -80,3 +84,17 @@ Two symptoms reported in production: coffee images 404 and subscriptions still s
 - Plans: `app/subscriptions/page.tsx` reads the database without `auth()`, `cookies()` or `searchParams`, so Next prerendered it at build time and kept serving the plans that existed during that build. The product page was already `force-dynamic`, which is why the catalog updated but the plans did not.
 
 Also re-based this work onto `master` (it was stacked on unmerged `feat/damien-404-game`), which dropped the dependency on `components/mascot/__tests__/touchpoint-integration.test.tsx` — that test only exists on the mascot branch.
+
+### L6 — User correction (verbatim)
+
+no funcionan en prod aun als imagenes del cafe, ademas los productos sin stock podfrian notartsdevisualmente con un sombreado sutil yu un texto que acompañe naturañllamente la ui de la web deberia figuar el cafe como protagonista no puede empezaR CON LAS REMERAS  arriba
+
+tambien se ve lla categoria notebooks por mas que no hay quitemosla
+
+### L7 — Why production was still broken
+
+`gh pr view 20` showed the pull request still `OPEN` with `mergeStateStatus: BLOCKED`; nothing had been deployed, so the 404s and the visible "Notebooks" tab were still `master` behaviour, not the branch.
+
+The block itself is a dead CI gate: `master` requires the `ci` status check, but `.github/workflows/ci.yml` triggers on `branches: [main]` while the default branch is `master`, so that check can never report. `enforce_admins: false` means an owner can still bypass it, but the required check stays dead until the workflow targets `master`. Not changed here to keep this PR focused.
+
+Ordering was a real defect: `getAllProducts` ordered by `createdAt desc`, and the merchandise rows are newer than the coffee rows, so the shop opened with apparel. Fixed with `sortForStorefront`, pinned by tests.
