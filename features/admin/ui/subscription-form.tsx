@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { subscriptionPlanSchema, type SubscriptionPlanInput } from "../lib/schemas";
@@ -43,7 +43,6 @@ export function SubscriptionPlanForm({ initialData, onSuccess }: SubscriptionPla
   const [features, setFeatures] = useState<string[]>(initialData?.features ?? []);
   const [newFeature, setNewFeature] = useState("");
   const [slugStatus, setSlugStatus] = useState<"idle" | "checking" | "unique" | "taken">("idle");
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const {
     register,
@@ -64,29 +63,26 @@ export function SubscriptionPlanForm({ initialData, onSuccess }: SubscriptionPla
 
   const slug = useWatch({ control, name: "slug" });
 
-  // Debounced slug uniqueness check
-  const checkSlug = useCallback(
-    (value: string) => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-      if (!value || value === initialData?.slug) {
-        setSlugStatus("idle");
-        return;
-      }
-      setSlugStatus("checking");
-      debounceRef.current = setTimeout(async () => {
+  // Debounced slug uniqueness check. State is updated only inside the timer
+  // callback, never synchronously inside the effect.
+  useEffect(() => {
+    const value = slug?.trim() ?? "";
+    const isNoop = !value || value === initialData?.slug;
+    const timer = setTimeout(
+      async () => {
+        if (isNoop) {
+          setSlugStatus("idle");
+          return;
+        }
+        setSlugStatus("checking");
         const result = await checkSlugUnique(value, initialData?.id);
         setSlugStatus(result.unique ? "unique" : "taken");
-      }, 500);
-    },
-    [initialData?.slug, initialData?.id]
-  );
+      },
+      isNoop ? 0 : 500
+    );
 
-  useEffect(() => {
-    checkSlug(slug);
-    return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
-    };
-  }, [slug, checkSlug]);
+    return () => clearTimeout(timer);
+  }, [slug, initialData?.slug, initialData?.id]);
 
   const addFeature = () => {
     if (newFeature.trim()) {

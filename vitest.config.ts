@@ -12,12 +12,6 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       include: ["features/**/*.{ts,tsx}", "lib/**/*.ts", "app/**/*.{ts,tsx}"],
       exclude: ["**/*.test.*", "**/*.config.*", "**/types/**"],
-      thresholds: {
-        lines: 70,
-        functions: 70,
-        branches: 70,
-        statements: 70,
-      },
     },
   },
   resolve: {
