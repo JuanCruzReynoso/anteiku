@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { ProductActions } from "./product-actions-cell";
 import { DataTable, type Column, type ActionConfig } from "@/components/admin/data-table";
 import { Input } from "@/components/ui/input";
@@ -155,12 +156,12 @@ export function ProductsList({
         header={{
           title: `Productos (${total})`,
           cta: (
-            <a
+            <Link
               href="/admin/products/new"
               className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium"
             >
               + Agregar producto
-            </a>
+            </Link>
           ),
         }}
         empty={{

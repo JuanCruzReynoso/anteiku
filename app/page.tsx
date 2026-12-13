@@ -6,7 +6,17 @@ export const revalidate = 60;
 
 export default async function Home() {
   const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const featured = await getFeaturedProducts();
+
+  // The home page is statically generated (ISR). If the database is not
+  // reachable at build time (for example in CI, which has no database) or the
+  // query fails at runtime, degrade to an empty featured list instead of
+  // failing the whole build. The error is logged so a real outage stays visible.
+  let featured: Awaited<ReturnType<typeof getFeaturedProducts>> = [];
+  try {
+    featured = await getFeaturedProducts();
+  } catch (error) {
+    console.error("Failed to load featured products", error);
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
