@@ -446,7 +446,7 @@ export function ShippingForm({ onSubmit, defaultValues }: ShippingFormProps) {
         type="submit"
         className="w-full h-12 rounded-full"
       >
-        Continuar al pago
+        Continuar al pedido
       </Button>
     </form>
   );

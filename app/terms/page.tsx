@@ -45,8 +45,9 @@ export default function TermsPage() {
             <p className="text-muted-foreground">
               Todos los precios están expresados en pesos argentinos (ARS) e
               incluyen IVA salvo que se indique lo contrario. Los precios pueden
-              cambiar sin previo aviso. El pago se realiza a través de
-              MercadoPago y está sujeto a sus términos y condiciones.
+              cambiar sin previo aviso. No se cobra ningún pago online: al hacer
+              el pedido no se debita nada y el pago se acuerda directamente con
+              nosotros por WhatsApp o email.
             </p>
           </section>
 
@@ -81,8 +82,8 @@ export default function TermsPage() {
               Si no está satisfecho con su compra, puede solicitar una
               devolución dentro de los 30 días posteriores a la recepción del
               pedido. El producto debe estar sin usar, en su empaque original y
-              con todos los accesorios. Los reembolsos se procesan a través del
-              mismo método de pago utilizado en la compra.
+              con todos los accesorios. El reembolso se acuerda y procesa con el
+              mismo medio de pago, coordinado directamente con nosotros.
             </p>
             <p className="text-muted-foreground">
               Para iniciar una devolución, contáctenos a través de nuestro

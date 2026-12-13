@@ -184,9 +184,9 @@ export function CheckoutForm() {
                   Recibimos tu pedido y no se cobra nada ahora.
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Te escribimos por WhatsApp o email para acordar el envío, la
-                  fecha en que te lo mandamos — cuando esté lista la tanda — y el
-                  pago. El café se prepara por encargo.
+                  Te escribimos por WhatsApp o email para acordar el envío, el
+                  pago y el día y horario de entrega o retiro. Te avisamos cuando
+                  esté lista la tanda.
                 </p>
               </div>
 
