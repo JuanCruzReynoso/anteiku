@@ -24,7 +24,7 @@ Test runner: `pnpm test` (vitest)
   - "Café 1kg" — $52.200/mes
 - **S8** — `db/seed.ts` stays aligned with the real catalog so a fresh environment matches production.
 - **S9** — Coffee products let the customer choose a grind by extraction method ("En grano", "Espresso", "Moka / Italiana", "Prensa francesa", "V60 / Chemex", "Aeropress", "Cold brew"), with a short hint explaining which one fits. The choice travels with the cart line and is stored on the order.
-- **S10** — Real product photos are the ones from the anteiku-totem project (`bourbon-brasil.jpg`, `italian-blend.jpg`). The previous `cafe-anteiku-*.png` bags were mocks and are removed.
+- **S10** — Real product photos are the ones from the anteiku-totem project (`bourbon-brasil.jpg`, `italian-blend.jpg`), hosted in the public `products` bucket in Supabase Storage so they can be replaced from `/admin` without a deploy. The previous `cafe-anteiku-*.png` bags were mocks and are removed.
 - **S11** — Subscription plans are read at request time, so a plan renamed or repriced in the database shows up without redeploying.
 - **S12** — Coffee is the protagonist of the shop: the grid opens with coffee regardless of which product row is newer. Order is category order, then featured, then newest.
 - **S13** — Out-of-stock merchandise is shown with a subtle shade and a quiet "Sin stock" label that follows the existing card style, and the price stays visible but muted.
@@ -98,3 +98,11 @@ tambien se ve lla categoria notebooks por mas que no hay quitemosla
 The block itself is a dead CI gate: `master` requires the `ci` status check, but `.github/workflows/ci.yml` triggers on `branches: [main]` while the default branch is `master`, so that check can never report. `enforce_admins: false` means an owner can still bypass it, but the required check stays dead until the workflow targets `master`. Not changed here to keep this PR focused.
 
 Ordering was a real defect: `getAllProducts` ordered by `createdAt desc`, and the merchandise rows are newer than the coffee rows, so the shop opened with apparel. Fixed with `sortForStorefront`, pinned by tests.
+
+### L8 — User decision (verbatim)
+
+los de repo eran para mocks, ya no van mas
+
+### L9 — Images consolidated in Storage
+
+Both coffee photos were uploaded to the public `products` bucket at `images/<file>` (the same shape the admin upload uses), the public URLs were verified with a real GET before use, and `products.images` was repointed transactionally. The bundled copies were deleted and `db/seed.ts` now composes the Storage URL from `NEXT_PUBLIC_SUPABASE_URL`, failing loudly if it is missing. Verified in production: the product page references the Storage URL and the Next image optimizer returns 200.

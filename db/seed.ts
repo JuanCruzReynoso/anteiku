@@ -1,6 +1,17 @@
 import { db } from "./index";
 import { categories, products, variants, shipmentMethods, subscriptionPlans } from "./schema";
 
+// Product photos live in Supabase Storage so they can be replaced from /admin
+// without a deploy. The seed points at the same public objects production uses;
+// there are no bundled image files anymore.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+if (!supabaseUrl) {
+  throw new Error(
+    "NEXT_PUBLIC_SUPABASE_URL is required: product photos are served from Supabase Storage."
+  );
+}
+const PRODUCT_IMAGES = `${supabaseUrl}/storage/v1/object/public/products/images`;
+
 // ─── Seed Data ──────────────────────────────────────────
 // Mirrors the real Anteiku catalog.
 // Prices are ARS integers (no cents — ARS doesn't use decimal subdivision).
@@ -46,7 +57,7 @@ const seedProducts = [
     description:
       "Tueste medio. Notas de cacao, cáscara de nuez y fruta madura. Varietal Bourbon, proceso natural, 1100 msnm.",
     categorySlug: "cafe",
-    images: ["/products/bourbon-brasil.jpg"],
+    images: [`${PRODUCT_IMAGES}/bourbon-brasil.jpg`],
     basePrice: 24000,
     status: "active",
     featured: true,
@@ -81,7 +92,7 @@ const seedProducts = [
     description:
       "Tueste alto. Notas de fruta madura, cacao amargo, piel de naranja y avellana. Blend Brasil-Colombia, proceso natural y lavado, 1200-1800 msnm.",
     categorySlug: "cafe",
-    images: ["/products/italian-blend.jpg"],
+    images: [`${PRODUCT_IMAGES}/italian-blend.jpg`],
     basePrice: 24000,
     status: "active",
     featured: true,
