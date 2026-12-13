@@ -129,7 +129,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/whitepony-chomba.png"],
     basePrice: 35000,
-    status: "active",
+    status: "inactive",
     featured: false,
     madeToOrder: false,
     variants: [
@@ -150,6 +150,7 @@ const seedProducts = [
     status: "active",
     featured: false,
     madeToOrder: false,
+    comingSoon: true,
     variants: [
       { name: "Blanco / S", sku: "HAR-WHT-S", price: 22000, stock: 0, options: { color: "Blanco", size: "S" } },
       { name: "Blanco / M", sku: "HAR-WHT-M", price: 22000, stock: 0, options: { color: "Blanco", size: "M" } },
@@ -168,6 +169,7 @@ const seedProducts = [
     status: "active",
     featured: false,
     madeToOrder: false,
+    comingSoon: true,
     variants: [
       { name: "Rosa / S", sku: "MPI-PNK-S", price: 25000, stock: 0, options: { color: "Rosa", size: "S" } },
       { name: "Rosa / M", sku: "MPI-PNK-M", price: 25000, stock: 0, options: { color: "Rosa", size: "M" } },
@@ -183,7 +185,7 @@ const seedProducts = [
     categorySlug: "apparel",
     images: ["/products/gashbell-perversito-remera.png"],
     basePrice: 22000,
-    status: "active",
+    status: "inactive",
     featured: false,
     madeToOrder: false,
     variants: [

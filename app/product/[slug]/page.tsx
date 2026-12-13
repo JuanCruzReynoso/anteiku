@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/features/product/lib/queries";
 import { getProductDisplayData } from "@/features/product/lib/display";
+import { getProductAvailability } from "@/features/product/lib/availability";
 import { getLowestDiscountedPrice } from "@/features/product/lib/discount";
 import { formatPrice } from "@/lib/utils";
 import { ProductActions } from "./product-actions";
@@ -60,6 +61,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { minPrice, hasVariants, hasRealImage } = getProductDisplayData(product);
   const discounted = getLowestDiscountedPrice(product.variants, product.discounts ?? []);
 
+  const availability = getProductAvailability(product);
+  const schemaAvailability =
+    availability === "coming-soon"
+      ? "https://schema.org/PreOrder"
+      : availability === "sold-out"
+        ? "https://schema.org/OutOfStock"
+        : "https://schema.org/InStock";
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -75,7 +84,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       lowPrice: minPrice,
       highPrice: Math.max(...product.variants.map((v) => v.price)),
       priceCurrency: "ARS",
-      availability: "https://schema.org/InStock",
+      availability: schemaAvailability,
       url: `${siteUrl}/product/${product.slug}`,
     },
     breadcrumb: {
@@ -128,6 +137,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">
                 {product.category?.name ?? ""}
+                {product.comingSoon ? " · Próximamente" : ""}
               </p>
               <h1 className="text-4xl md:text-5xl font-bold tracking-[-0.03em]">
                 {product.name}

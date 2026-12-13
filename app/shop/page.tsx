@@ -5,6 +5,7 @@ import { searchProducts } from "@/features/product/lib/queries";
 import { SEARCH_RESULTS_LIMIT } from "@/lib/config";
 import { ProductCard } from "@/features/product/ui/product-card";
 import { SearchInput } from "@/features/shop/ui/search-input";
+import { ALL_CATEGORIES, resolveShopView } from "@/features/shop/lib/shop-view";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
@@ -22,7 +23,6 @@ interface ShopPageProps {
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
-  const activeCategory = params.category ?? "all";
   const searchQuery = params.q ?? "";
 
   const [allProducts, allCategories] = await Promise.all([
@@ -35,23 +35,24 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     ? await searchProducts(searchQuery)
     : allProducts;
 
+  // The shop opens on coffee. Tabs come from the catalog, never from a query.
+  const { activeCategory, tabs } = resolveShopView({
+    catalog: allProducts,
+    categories: allCategories,
+    requestedCategory: params.category,
+    searchQuery,
+  });
+
   // Combine search + category filter
   // searchProducts doesn't include category relation, so we match via categoryId
   const categoryMap = new Map(allCategories.map((c) => [c.id, c.slug]));
   const filtered =
-    activeCategory === "all"
+    activeCategory === ALL_CATEGORIES
       ? searched
-      : searched.filter((p) => p.categoryId && categoryMap.get(p.categoryId) === activeCategory);
-
-  // Only offer a filter for categories that actually have products on sale, so
-  // an empty category never shows up as a dead tab.
-  const categoriesWithProducts = new Set(allProducts.map((p) => p.categoryId));
-  const filterTabs = [
-    { label: "Todos", value: "all" },
-    ...allCategories
-      .filter((c) => categoriesWithProducts.has(c.id))
-      .map((c) => ({ label: c.name, value: c.slug })),
-  ];
+      : searched.filter(
+          (p) =>
+            p.categoryId && categoryMap.get(p.categoryId) === activeCategory
+        );
 
   const limitedProducts = filtered.slice(0, SEARCH_RESULTS_LIMIT);
 
@@ -100,14 +101,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <SearchInput />
         </div>
         <div className="flex flex-wrap gap-2">
-          {filterTabs.map((cat) => {
+          {tabs.map((cat) => {
             const isActive = activeCategory === cat.value;
-            const href =
-              cat.value === "all"
-                ? searchQuery ? `/shop?q=${searchQuery}` : "/shop"
-                : searchQuery
-                  ? `/shop?category=${cat.value}&q=${searchQuery}`
-                  : `/shop?category=${cat.value}`;
+            const href = searchQuery
+              ? `/shop?category=${cat.value}&q=${searchQuery}`
+              : `/shop?category=${cat.value}`;
             return (
               <Link
                 key={cat.value}

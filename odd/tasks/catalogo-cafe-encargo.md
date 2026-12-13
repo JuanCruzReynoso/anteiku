@@ -15,7 +15,7 @@ Test runner: `pnpm test` (vitest)
   - "1/2 kg (500g)" — $36.000
   - "1 kg" — $58.000
 - **S3** — Coffee is sold made-to-order: placing an order must never be blocked or capped by stock, and must not decrement stock.
-- **S4** — Merchandise stays visible but sold out: the 4 apparel products remain `active` with every variant at stock 0 and show "Sin stock" in the grid and on the product page. The 2 notebooks stay `inactive` (preserved, not deleted).
+- **S4** — Merchandise is a teaser, not the catalog: only the designs already shown on Instagram stay visible — "Mr. Popo Igor Remera" and "Hisoka Almendra Remera" — marked "Próximamente". "Gashbell Perversito Remera" and "White Pony Chomba" are `inactive`. The 2 notebooks stay `inactive` (preserved, not deleted).
 - **S5** — The storefront exposes the Café and Apparel categories; inactive categories must not appear as filters.
 - **S6** — Checkout communicates intake, not payment: the customer is told the order was received and that the owner will contact them to coordinate payment and delivery. No "demo"/"payment" wording.
 - **S7** — Subscriptions reflect real coffee: three monthly plans, one per presentation, with a 10% subscription discount.
@@ -29,6 +29,9 @@ Test runner: `pnpm test` (vitest)
 - **S12** — Coffee is the protagonist of the shop: the grid opens with coffee regardless of which product row is newer. Order is category order, then featured, then newest.
 - **S13** — Out-of-stock merchandise is shown with a subtle shade and a quiet "Sin stock" label that follows the existing card style, and the price stays visible but muted.
 - **S14** — The shop filter never offers a category with no products on sale.
+- **S15** — The shop opens on the category configured first (coffee), not on a mixed grid of everything. There is no "Todos" tab. A search without an explicit category covers every category, so a query is never silently scoped to the tab the visitor landed on.
+- **S16** — "Próximamente" is product intent, not a stock proxy: a `coming_soon` flag marks a design as unreleased. It wins over every other state, so an unreleased item is never labelled "Sin stock", and its purchase action is disabled on the product page.
+- **S17** — Site copy leads with coffee: home hero, featured heading, brand statement, footer, page metadata, Open Graph and the order email describe a made-to-order coffee business, not a geek merchandise store.
 
 ## Tasks
 
@@ -44,12 +47,14 @@ Test runner: `pnpm test` (vitest)
 | T8 | S4, S5 | inline | done | apparel `active` with stock 0, `isSoldOut` badge in `product-card.tsx`, seed aligned (commit pending) |
 | T9 | S11 | inline | done | `export const dynamic = "force-dynamic"` on `app/subscriptions/page.tsx` (a410a7c) |
 | T10 | S12, S13, S14 | inline | done | `features/product/lib/storefront-order.ts` + 5 tests, `product-card.tsx` shade/label, shop tabs filtered by available products |
+| T11 | S15 | inline | done | `features/shop/lib/shop-view.ts` + 7 tests; `/shop` opens on coffee, no "Todos" tab, search stays global |
+| T12 | S16, S4 | inline | done | `products.coming_soon`, `features/product/lib/availability.ts` + 8 tests, card/product-page/admin flag, prod DB updated |
+| T13 | S17 | inline | done | hero, featured, lookbook, brand statement, footer, metadata, OG and order email rewritten; removed leftover `限量` |
 
 ## Verification
 
 - `npx tsc --noEmit` — clean.
-- `npx vitest run` — 302/302 passing.
-- `npx vitest run features/product/ui/product-card.test.ts` — 5/5 passing.
+- `npx vitest run` — 149/149 passing (15 files).
 - DB (Supabase `ca-central-1`) read-back: 2 active made-to-order coffee products, 4 active apparel products with 0 stocked variants, 2 inactive notebooks, categories `cafe(on)` and `apparel(on)`, 3 plans.
 - Production incident: the deploy was serving `/products/bourbon-brasil.jpg` 404s and stale plans because the assets/code were never deployed and `app/subscriptions` was prerendered at build. Both addressed here.
 
@@ -106,3 +111,23 @@ los de repo eran para mocks, ya no van mas
 ### L9 — Images consolidated in Storage
 
 Both coffee photos were uploaded to the public `products` bucket at `images/<file>` (the same shape the admin upload uses), the public URLs were verified with a real GET before use, and `products.images` was repointed transactionally. The bundled copies were deleted and `db/seed.ts` now composes the Storage URL from `NEXT_PUBLIC_SUPABASE_URL`, failing loudly if it is missing. Verified in production: the product page references the Storage URL and the Next image optimizer returns 200.
+
+### L10 — User request (verbatim)
+
+pensaba que estaria mejor que hoy a tienda inicie en la seccion de cafe en lugar de mostrar todos en el mismo lugar, y que aparell tenga una marca como coming soon proximamente o algo asi
+
+ocultaria el diseño de gashbell y deftones, dejando solo igor y hisoka que son diseños ya mostrados en ig
+
+tambien chequea los textos de la pagina principal, deberiamos cambiarlos probablwemente para que matchee
+
+### L11 — Coffee-first shop, coming soon, copy pass
+
+`/shop` opened on a "Todos" tab, so the first thing a visitor saw was the whole mixed grid. Replaced the tab logic with `resolveShopView`: tabs come from the catalog (never from a query), the shop opens on the category configured first — coffee — and a search without an explicit category stays global instead of inheriting the landing tab. Pinned with 7 tests.
+
+"Próximamente" is modelled as `products.coming_soon`, not as "stock is zero". Sold out means "we had it and ran out"; coming soon means "it exists, you cannot buy it yet". Overloading stock would label a future drop as sold out and would flip the wrong way the day real stock arrives. `getProductAvailability` resolves the state once for the card, the product page and its disabled action, and the JSON-LD `availability` now matches reality (`PreOrder` / `OutOfStock` / `InStock`).
+
+Gashbell Perversito and White Pony Chomba were set to `inactive`; Mr. Popo Igor and Hisoka Almendra stay visible and flagged as coming soon. Production DB updated in a transaction that asserts the exact number of affected rows.
+
+Copy pass: the site still introduced itself as "Merchandise Geek & Café de Especialidad" in the layout metadata, OG images, footer, hero, brand statement and the order email. All of it now leads with the coffee business. Two real defects surfaced while doing it: the hero CTA pointed at `/shop?category=coffee` (the slug is `cafe`, so it silently fell back to the default), and the lookbook subtitle contained a leftover Chinese word (`Crossover限量`). Both fixed.
+
+Known gap left out of scope: `features/checkout/lib/actions.ts` has no explicit `coming_soon` guard. It is currently safe because those products have stock 0 and `made_to_order = false`, so the stock gate rejects them server-side, but that safety is incidental. A dedicated guard is the honest fix when apparel goes live.

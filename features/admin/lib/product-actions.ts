@@ -87,6 +87,7 @@ export async function createProduct(data: {
   status: "active" | "inactive" | "draft";
   featured: boolean;
   madeToOrder?: boolean;
+  comingSoon?: boolean;
   images: string[];
 }) {
   const validated = productSchema.safeParse(data);
@@ -99,6 +100,7 @@ export async function createProduct(data: {
     .values({
       ...validated.data,
       madeToOrder: validated.data.madeToOrder ?? false,
+      comingSoon: validated.data.comingSoon ?? false,
     })
     .returning();
   revalidatePath("/admin/products");
@@ -116,6 +118,7 @@ export async function updateProduct(
     status?: "active" | "inactive" | "draft";
     featured?: boolean;
     madeToOrder?: boolean;
+    comingSoon?: boolean;
     images?: string[];
   }
 ) {

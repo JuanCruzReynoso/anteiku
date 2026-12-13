@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { useReducedMotion } from "@/components/motion";
 import { formatPrice } from "@/lib/utils";
 import { getProductDisplayData } from "@/features/product/lib/display";
+import { getProductAvailability } from "@/features/product/lib/availability";
 import { getLowestDiscountedPrice } from "@/features/product/lib/discount";
 import type { InferSelectModel } from "drizzle-orm";
 import type { discounts } from "@/db/schema";
@@ -22,18 +23,7 @@ export interface ProductCardProduct {
   variants: { price: number; stock?: number }[];
   discounts?: Discount[];
   madeToOrder?: boolean;
-}
-
-/**
- * A product is sold out when every variant is known to be at zero stock.
- * Made-to-order products are never sold out, and products without stock data
- * are never marked, so legacy callers keep rendering normally.
- */
-export function isSoldOut(product: ProductCardProduct): boolean {
-  if (product.madeToOrder) return false;
-  if (product.variants.length === 0) return false;
-  const stockKnown = product.variants.every((v) => typeof v.stock === "number");
-  return stockKnown && product.variants.every((v) => (v.stock as number) <= 0);
+  comingSoon?: boolean;
 }
 
 interface ProductCardProps {
@@ -52,7 +42,8 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
   const { minPrice, hasVariants, hasRealImage } = getProductDisplayData(product);
   const categoryName = resolveCategoryName(product.category);
   const prefersReduced = useReducedMotion();
-  const soldOut = isSoldOut(product);
+  const availability = getProductAvailability(product);
+  const unavailable = availability !== "available";
 
   // Check for discounts
   const discounted = getLowestDiscountedPrice(
@@ -78,7 +69,7 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className={`object-cover transition-transform duration-500 group-hover:scale-105 ${
-                soldOut ? "opacity-70 saturate-[0.35]" : ""
+                unavailable ? "opacity-70 saturate-[0.35]" : ""
               }`}
               priority={priority}
             />
@@ -100,15 +91,15 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
             </div>
           )}
 
-          {/* Sold out — a quiet shade, the product stays visible */}
-          {soldOut && (
+          {/* Not available yet — a quiet shade, the design stays visible */}
+          {unavailable && (
             <>
               <div
                 className="absolute inset-0 bg-background/30"
                 aria-hidden="true"
               />
               <span className="absolute top-2 right-2 rounded-sm bg-background/85 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-sm">
-                Sin stock
+                {availability === "coming-soon" ? "Próximamente" : "Sin stock"}
               </span>
             </>
           )}
@@ -132,7 +123,7 @@ export function ProductCard({ product, index = 0, priority = false }: ProductCar
             ) : (
               <p
                 className={`text-xs uppercase tracking-wider ${
-                  soldOut ? "text-muted-foreground/60" : "text-muted-foreground"
+                  unavailable ? "text-muted-foreground/60" : "text-muted-foreground"
                 }`}
               >
                 {hasVariants

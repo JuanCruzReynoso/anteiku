@@ -15,6 +15,7 @@ export const productSchema = z.object({
   status: z.enum(["active", "inactive", "draft"]),
   featured: z.boolean(),
   madeToOrder: z.boolean().optional(),
+  comingSoon: z.boolean().optional(),
   images: z.array(z.string()).min(1, "Al menos una imagen es requerida"),
 });
 

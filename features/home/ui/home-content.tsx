@@ -44,9 +44,9 @@ export function HomeContent({ featured }: HomeContentProps) {
                 <GlitchTitle />
               </h1>
               <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto leading-relaxed tracking-wide">
-                Merchandise geek premium y café de especialidad.
+                Café de especialidad por encargo.
                 <br className="hidden md:block" />
-                Curado para los exigentes.
+                Tostado en pequeños lotes, molido para tu método.
               </p>
             </div>
 
@@ -55,13 +55,13 @@ export function HomeContent({ featured }: HomeContentProps) {
                 href="/shop"
                 className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-10 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors"
               >
-                Ver todo
+                Ver café
               </Link>
               <Link
-                href="/shop?category=coffee"
+                href="/shop?category=apparel"
                 className="inline-flex h-12 items-center justify-center rounded-full px-10 text-sm font-medium hover:bg-muted transition-colors"
               >
-                Explorar café
+                Ver apparel
               </Link>
             </div>
           </motion.div>
@@ -80,17 +80,20 @@ export function HomeContent({ featured }: HomeContentProps) {
           >
             <div>
               <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">
-                Destacados
+                Café
               </p>
               <h2 className="text-4xl md:text-5xl font-bold tracking-[-0.03em]">
-                Elegidos a mano
+                Nuestros lotes
               </h2>
+              <p className="text-sm text-muted-foreground mt-3">
+                Tostamos por encargo: elegís variedad, presentación y molienda.
+              </p>
             </div>
             <Link
               href="/shop"
               className="text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground hover:text-foreground transition-colors hidden sm:block"
             >
-              Ver todos →
+              Ver café →
             </Link>
           </motion.div>
 
@@ -105,7 +108,7 @@ export function HomeContent({ featured }: HomeContentProps) {
               href="/shop"
               className="text-xs uppercase tracking-[0.2em] font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              Ver todos los productos →
+              Ver café →
             </Link>
           </div>
         </div>
@@ -128,7 +131,7 @@ export function HomeContent({ featured }: HomeContentProps) {
               Mr. Popo Igor
             </h2>
             <p className="text-sm text-muted-foreground mt-3">
-              Crossover限量 — Edición limitada
+              Crossover — Edición limitada. Próximamente.
             </p>
           </motion.div>
 
@@ -186,7 +189,7 @@ export function HomeContent({ featured }: HomeContentProps) {
               href="/product/mrpopo-igor-remera"
               className="inline-flex h-12 items-center justify-center rounded-full bg-foreground px-10 text-sm font-medium text-background hover:bg-primary hover:text-primary-foreground transition-colors"
             >
-              Ver producto
+              Ver el diseño
             </Link>
           </div>
         </div>
@@ -202,12 +205,12 @@ export function HomeContent({ featured }: HomeContentProps) {
             variants={slideUp}
           >
             <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.03em] mb-10">
-              No somos una tienda más de merch.
+              Tostamos café. Lo demás viene después.
             </h2>
             <p className="text-muted-foreground leading-relaxed text-lg">
-              No hacemos genérico. Cada pieza está curada con intención — desde
-              granos de café de origen único hasta coleccionables seleccionados a
-              mano. Si no cumple el estándar, no entra al catálogo.
+              El café es el centro: dos variedades, tuestes chicos y molienda
+              según tu método. La indumentaria y los objetos llegan cuando están
+              a la altura. Si algo no cumple el estándar, no entra al catálogo.
             </p>
           </motion.div>
         </div>

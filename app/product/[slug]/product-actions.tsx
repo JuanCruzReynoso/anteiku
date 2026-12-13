@@ -12,6 +12,7 @@ interface ProductActionsProduct {
   name: string;
   images: string[];
   madeToOrder: boolean;
+  comingSoon: boolean;
   variants: {
     id: string;
     name: string;
@@ -34,8 +35,10 @@ export function ProductActions({ product, offersGrind = false }: ProductActionsP
 
   const hasVariants = product.variants.length > 1;
   const soldOut = !product.madeToOrder && selectedVariant.stock === 0;
+  const unavailable = product.comingSoon || soldOut;
 
   function handleAdd() {
+    if (unavailable) return;
     addItem({
       variantId: selectedVariant.id,
       productId: product.id,
@@ -116,18 +119,26 @@ export function ProductActions({ product, offersGrind = false }: ProductActionsP
         {formatPrice(selectedVariant.price)}
       </p>
 
+      {product.comingSoon && (
+        <p className="text-sm text-muted-foreground">
+          Todavía no está a la venta. El lanzamiento se anuncia en Instagram.
+        </p>
+      )}
+
       {/* Add to Cart — pill button */}
       <button
         type="button"
         onClick={handleAdd}
-        disabled={soldOut}
+        disabled={unavailable}
         className="w-full h-12 rounded-full bg-foreground text-background font-medium hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {soldOut
-          ? "Sin stock"
-          : added
-            ? "¡Agregado!"
-            : "Agregar al carrito"}
+        {product.comingSoon
+          ? "Próximamente"
+          : soldOut
+            ? "Sin stock"
+            : added
+              ? "¡Agregado!"
+              : "Agregar al carrito"}
       </button>
     </div>
   );
