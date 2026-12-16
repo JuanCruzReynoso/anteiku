@@ -44,9 +44,10 @@ export function HomeContent({ featured }: HomeContentProps) {
                 <GlitchTitle />
               </h1>
               <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto leading-relaxed tracking-wide">
-                El café se tuesta cuando lo pedís.
+                Café de tueste reciente, en tandas chicas.
                 <br className="hidden md:block" />
-                Lotes chicos. Molienda a tu medida. Sin stock de relleno.
+                Elegís variedad, presentación y molienda. Frescura real, sin
+                relleno.
               </p>
             </div>
 
@@ -86,7 +87,7 @@ export function HomeContent({ featured }: HomeContentProps) {
                 Nuestros lotes
               </h2>
               <p className="text-sm text-muted-foreground mt-3">
-                Tostamos por encargo: elegís variedad, presentación y molienda.
+                Tueste reciente por tanda, en lotes chicos.
               </p>
             </div>
             <Link
@@ -205,13 +206,13 @@ export function HomeContent({ featured }: HomeContentProps) {
             variants={slideUp}
           >
             <h2 className="text-4xl md:text-6xl font-bold tracking-[-0.03em] mb-10">
-              No hay stock. Hay pedidos.
+              Tanda fresca. Sin stock viejo.
             </h2>
             <p className="text-muted-foreground leading-relaxed text-lg">
-              No hay estantería con bolsas esperando. Prendemos el tostador
-              cuando entra tu pedido, molemos para tu método y te avisamos
-              cuando la tanda está lista. Por eso el café llega en su punto — y
-              por eso no hay dos lotes iguales. El café ya lo está.
+              Armamos tandas de tueste reciente, en lotes chicos. Elegís
+              variedad, presentación y molienda; cerramos la tanda y te avisamos
+              cuando está lista. Por eso el café llega en su punto — y no hay
+              dos tandas iguales.
             </p>
           </motion.div>
         </div>
