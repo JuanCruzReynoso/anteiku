@@ -110,7 +110,7 @@ export const products = pgTable("products", {
   basePrice: integer("base_price").notNull(), // prices in ARS (integer)
   status: text("status").notNull().default("active"), // "active" | "inactive" | "draft"
   featured: boolean("featured").notNull().default(false),
-  // Sold "por encargo": orders are accepted without stock gating or decrementing.
+  // Sold by fresh batch ("por tanda"): orders are accepted without stock gating or decrementing.
   madeToOrder: boolean("made_to_order").notNull().default(false),
   // Shown as a teaser: the design exists but cannot be bought yet. Product
   // intent, not a stock signal, so it never reads as "sold out".
