@@ -47,12 +47,21 @@ export async function createOrder(input: OrderInput): Promise<CreateOrderResult>
       }
 
       // 5. Lock stock rows with SELECT FOR UPDATE + re-fetch current stock + get product info (name, categoryId)
+      // A JS array passed straight into ANY($1) does not bind as an array in
+      // postgres-js — it collapses to a scalar and Postgres rejects it with
+      // "op ANY/ALL (array) requires array on right side". Build an explicit
+      // IN (v1, v2, ...) with one scalar placeholder per id instead: reliable
+      // for a single item or many.
       const variantIds = items.map((item) => item.variantId);
+      const variantIdList = sql.join(
+        variantIds.map((id) => sql`${id}`),
+        sql`, `
+      );
       const lockedResult = await tx.execute(sql`
         SELECT v.id, v.stock, v.price, p.name as product_name, p.category_id, p.id as product_id, p.made_to_order
         FROM ${variants} v
         JOIN products p ON v.product_id = p.id
-        WHERE v.id = ANY(${variantIds})
+        WHERE v.id IN (${variantIdList})
         FOR UPDATE
       `);
 
