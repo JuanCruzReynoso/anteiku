@@ -20,8 +20,8 @@ import {
 } from "@/components/ui/sheet";
 
 const navLinks = [
-  { href: "/shop", label: "Tienda" },
-  { href: "/subscriptions", label: "Suscripciones" },
+  { href: "/shop", label: "Tienda", comingSoon: false },
+  { href: "/subscriptions", label: "Suscripciones", comingSoon: true },
 ];
 
 const adminRoles = ["owner", "admin"];
@@ -54,7 +54,14 @@ export function Navbar() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {link.label}
+                <span className="inline-flex items-center gap-2">
+                  {link.label}
+                  {link.comingSoon && (
+                    <span className="rounded-sm bg-muted px-1 py-0.5 text-[8px] tracking-normal text-muted-foreground">
+                      Próximamente
+                    </span>
+                  )}
+                </span>
                 {isActive && (
                   <span className="absolute -bottom-1 left-0 right-0 h-px bg-primary" />
                 )}
@@ -139,7 +146,14 @@ export function Navbar() {
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      {link.label}
+                      <span className="inline-flex items-center gap-2">
+                        {link.label}
+                        {link.comingSoon && (
+                          <span className="rounded-sm bg-muted px-1 py-0.5 text-[8px] tracking-normal text-muted-foreground">
+                            Próximamente
+                          </span>
+                        )}
+                      </span>
                     </Link>
                   );
                 })}

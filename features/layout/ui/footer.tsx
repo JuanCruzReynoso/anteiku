@@ -21,7 +21,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Café de especialidad por encargo, tostado en pequeños lotes.
+              Café de especialidad de tueste reciente, en tandas y lotes chicos.
             </p>
           </section>
 
@@ -50,9 +50,12 @@ export function Footer() {
               <li>
                 <Link
                   href="/subscriptions"
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Suscripciones
+                  <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
+                    Próximamente
+                  </span>
                 </Link>
               </li>
             </ul>
@@ -66,11 +69,11 @@ export function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href="mailto:antieku.store@gmail.com"
+                  href="mailto:anteiku.store@gmail.com"
                   className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Mail className="h-5 w-5" />
-                  antieku.store@gmail.com
+                  anteiku.store@gmail.com
                 </a>
               </li>
               <li>

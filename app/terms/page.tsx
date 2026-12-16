@@ -132,10 +132,10 @@ export default function TermsPage() {
             <p className="text-muted-foreground">
               Correo electrónico:{" "}
               <a
-                href="mailto:antieku.store@gmail.com"
+                href="mailto:anteiku.store@gmail.com"
                 className="text-foreground underline"
               >
-                antieku.store@gmail.com
+                anteiku.store@gmail.com
               </a>
             </p>
           </section>
