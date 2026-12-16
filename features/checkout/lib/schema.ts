@@ -16,6 +16,25 @@ export type ShippingFormData = z.infer<typeof shippingSchema>;
 
 // ─── Order Schema ────────────────────────────────────────
 
+/**
+ * Treats sentinel/empty coupon values as "no coupon".
+ *
+ * The checkout client can send an empty coupon as the literal string
+ * "$undefined" (a serialization artifact) or an empty/whitespace string.
+ * None of those are real codes, so normalize them to `undefined` before
+ * validation so the order is never treated as carrying a coupon.
+ */
+export function normalizeCouponCode(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  const lowered = trimmed.toLowerCase();
+  if (lowered === "$undefined" || lowered === "undefined" || lowered === "null") {
+    return undefined;
+  }
+  return trimmed;
+}
+
 export const orderSchema = z.object({
   items: z
     .array(
@@ -28,7 +47,7 @@ export const orderSchema = z.object({
     .min(1, "El carrito está vacío"),
   shippingAddress: shippingSchema,
   email: z.string().email("Ingresá un email válido"),
-  couponCode: z.string().optional(),
+  couponCode: z.preprocess(normalizeCouponCode, z.string().optional()),
   shippingMethodId: z.string().uuid("Elegí un método de envío"),
 });
 
