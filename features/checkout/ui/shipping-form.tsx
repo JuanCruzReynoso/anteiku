@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { shippingSchema, type ShippingFormData } from "../lib/schema";
 import { getActiveShippingMethods, type ShippingMethod } from "../lib/shipping-actions";
-import { shippingCostState } from "../lib/shipping";
+import { shippingCostState, shippingScheduleNote } from "../lib/shipping";
 import { getSavedAddresses } from "@/features/account/lib/actions";
 import { formatPrice } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -428,11 +428,9 @@ export function ShippingForm({ onSubmit, defaultValues }: ShippingFormProps) {
                     </p>
                   </div>
                   <p className="text-sm text-muted-foreground">{method.description}</p>
-                  {method.estimatedDays > 0 && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {method.estimatedDays} días hábiles
-                    </p>
-                  )}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {shippingScheduleNote(method)}
+                  </p>
                 </div>
               </Label>
               );

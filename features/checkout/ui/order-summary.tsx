@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCartStore } from "@/features/cart/lib/cart-store";
 import { formatPrice } from "@/lib/utils";
+import { grindLabel } from "@/features/product/lib/grind";
 import { CouponInput } from "./coupon-input";
 
 interface CouponDiscount {
@@ -15,12 +16,15 @@ interface OrderSummaryProps {
   appliedCoupon: CouponDiscount | null;
   onCouponApplied: (discount: CouponDiscount) => void;
   onCouponRemoved: () => void;
+  /** Hide the coupon field when the store has no active coupon to redeem. */
+  showCoupon?: boolean;
 }
 
 export function OrderSummary({
   appliedCoupon,
   onCouponApplied,
   onCouponRemoved,
+  showCoupon = true,
 }: OrderSummaryProps) {
   const items = useCartStore((s) => s.items);
   const total = useCartStore((s) => s.total);
@@ -67,6 +71,11 @@ export function OrderSummary({
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{item.name}</p>
               <p className="text-xs text-muted-foreground">{item.variantName}</p>
+              {item.grind && (
+                <p className="text-xs text-muted-foreground">
+                  Molienda: {grindLabel(item.grind)}
+                </p>
+              )}
               <p className="text-xs text-muted-foreground tabular-nums">
                 Cant: {item.quantity}
               </p>
@@ -78,15 +87,17 @@ export function OrderSummary({
         ))}
       </div>
 
-      {/* Coupon Input */}
-      <div className="pt-4">
-        <CouponInput
-          subtotal={total}
-          onCouponApplied={onCouponApplied}
-          onCouponRemoved={onCouponRemoved}
-          appliedCoupon={appliedCoupon}
-        />
-      </div>
+      {/* Coupon Input — only when there is a coupon to redeem */}
+      {(showCoupon || appliedCoupon) && (
+        <div className="pt-4">
+          <CouponInput
+            subtotal={total}
+            onCouponApplied={onCouponApplied}
+            onCouponRemoved={onCouponRemoved}
+            appliedCoupon={appliedCoupon}
+          />
+        </div>
+      )}
 
       {/* Totals — clean separation */}
       <div className="pt-4 space-y-3">

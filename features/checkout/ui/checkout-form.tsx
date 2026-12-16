@@ -17,7 +17,11 @@ interface CouponDiscount {
   code: string;
 }
 
-export function CheckoutForm() {
+export function CheckoutForm({
+  couponsEnabled = true,
+}: {
+  couponsEnabled?: boolean;
+}) {
   const router = useRouter();
   const items = useCartStore((s) => s.items);
   const clearCart = useCartStore((s) => s.clearCart);
@@ -184,9 +188,10 @@ export function CheckoutForm() {
                   Recibimos tu pedido y no se cobra nada ahora.
                 </p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Te escribimos por WhatsApp o email para acordar el envío, el
-                  pago y el día y horario de entrega o retiro. Te avisamos cuando
-                  esté lista la tanda.
+                  Te escribimos por WhatsApp o email para coordinar el pago (seña
+                  o transferencia previa para cerrar la tanda) y el envío o
+                  retiro según zona y día. Te avisamos cuando esté lista la
+                  tanda.
                 </p>
               </div>
 
@@ -212,6 +217,7 @@ export function CheckoutForm() {
               appliedCoupon={appliedCoupon}
               onCouponApplied={setAppliedCoupon}
               onCouponRemoved={() => setAppliedCoupon(null)}
+              showCoupon={couponsEnabled}
             />
           </div>
         </div>

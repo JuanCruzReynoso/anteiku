@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug } from "@/features/product/lib/queries";
 import { getProductDisplayData } from "@/features/product/lib/display";
+import { displayCategoryName } from "@/features/product/lib/category-display";
 import { getProductAvailability } from "@/features/product/lib/availability";
 import { getLowestDiscountedPrice } from "@/features/product/lib/discount";
 import { formatPrice } from "@/lib/utils";
@@ -127,7 +128,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
-                {product.category?.name ?? "Producto"}
+                {displayCategoryName(product.category) || "Producto"}
               </div>
             )}
           </div>
@@ -136,7 +137,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="space-y-8">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">
-                {product.category?.name ?? ""}
+                {displayCategoryName(product.category)}
                 {product.comingSoon ? " · Próximamente" : ""}
               </p>
               <h1 className="text-4xl md:text-5xl font-bold tracking-[-0.03em]">

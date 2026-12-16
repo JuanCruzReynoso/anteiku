@@ -27,8 +27,9 @@ function ConfirmationContent() {
 
         <p className="text-muted-foreground leading-relaxed">
           ¡Gracias! Ya tenemos tu pedido. Te escribimos por WhatsApp o email para
-          acordar el envío, el pago y el día y horario de entrega o retiro. Te
-          avisamos cuando esté lista la tanda.
+          coordinar el pago (seña o transferencia previa para cerrar la tanda) y
+          el envío o retiro según zona y día. Te avisamos cuando esté lista la
+          tanda.
         </p>
 
         {orderId && (

@@ -91,7 +91,7 @@ export function OrderConfirmationEmail({
 
       <hr style="border: none; border-top: 1px solid #eee; margin: 32px 0;">
       <p style="color: #999; font-size: 12px; text-align: center;">
-        Anteiku — Café de especialidad por encargo
+        Anteiku — Café de especialidad de tueste reciente
       </p>
     </body>
     </html>

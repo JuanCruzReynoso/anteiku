@@ -16,12 +16,12 @@ const PRODUCT_IMAGES = `${supabaseUrl}/storage/v1/object/public/products/images`
 // Mirrors the real Anteiku catalog.
 // Prices are ARS integers (no cents — ARS doesn't use decimal subdivision).
 //
-// Real state: coffee is sold made-to-order ("por encargo"). Merchandise is
+// Real state: coffee is sold by fresh batch ("por tanda"). Merchandise is
 // visible in the storefront but shows as sold out (stock 0) until real stock
 // and photos exist. Notebooks stay inactive for now.
 
 const seedCategories = [
-  { name: "Café Especial", slug: "cafe", description: "Café de especialidad", active: true, sortOrder: 0 },
+  { name: "Café de especialidad", slug: "cafe", description: "Café de especialidad", active: true, sortOrder: 0 },
   { name: "Apparel", slug: "apparel", description: "Ropa y accesorios", active: true, sortOrder: 1 },
   { name: "Notebooks", slug: "notebooks", description: "Cuadernos y libretas", active: false, sortOrder: 2 },
 ];

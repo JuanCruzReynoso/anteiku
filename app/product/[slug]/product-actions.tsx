@@ -116,7 +116,8 @@ export function ProductActions({ product, offersGrind = false }: ProductActionsP
           </div>
           <p className="text-sm text-muted-foreground">{grindHint(grind)}</p>
           <p className="text-xs text-muted-foreground">
-            ¿No sabés cuál te conviene? Contanos qué método usás y te asesoramos por WhatsApp.
+            Elegí la molienda según cómo vas a preparar el café. ¿No sabés cuál
+            te conviene? Contanos qué método usás y te asesoramos por WhatsApp.
           </p>
         </div>
       )}

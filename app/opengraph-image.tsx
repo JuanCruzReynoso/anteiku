@@ -48,7 +48,7 @@ export default function Image() {
             marginTop: 8,
           }}
         >
-          Café de especialidad por encargo
+          Café de especialidad de tueste reciente
         </div>
       </div>
     ),

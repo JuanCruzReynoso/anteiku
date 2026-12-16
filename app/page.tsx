@@ -24,7 +24,7 @@ export default async function Home() {
     name: "Anteiku",
     url: siteUrl,
     logo: `${siteUrl}/logo-color.png`,
-    description: "Café de especialidad por encargo, tostado en pequeños lotes.",
+    description: "Café de especialidad de tueste reciente, en tandas y lotes chicos.",
   };
 
   const websiteLd = {

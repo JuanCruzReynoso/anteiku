@@ -24,25 +24,25 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Anteiku — Café de especialidad por encargo",
+    default: "Anteiku — Café de especialidad de tueste reciente",
     template: "%s | Anteiku",
   },
   description:
-    "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método de extracción. Retiro o envío coordinado por WhatsApp.",
+    "Café de especialidad de tueste reciente: Bourbon e Italian Blend en 250g ($24.000), 500g ($36.000) y 1kg ($58.000), molienda a tu medida. Retiro o envío coordinado por WhatsApp.",
   openGraph: {
     type: "website",
     locale: "es_AR",
     url: siteUrl,
     siteName: "Anteiku",
-    title: "Anteiku — Café de especialidad por encargo",
+    title: "Anteiku — Café de especialidad de tueste reciente",
     description:
-      "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método de extracción. Retiro o envío coordinado por WhatsApp.",
+      "Café de especialidad de tueste reciente: Bourbon e Italian Blend en 250g ($24.000), 500g ($36.000) y 1kg ($58.000), molienda a tu medida. Retiro o envío coordinado por WhatsApp.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anteiku — Café de especialidad por encargo",
+    title: "Anteiku — Café de especialidad de tueste reciente",
     description:
-      "Café de especialidad por encargo: Bourbon e Italian Blend en 250g, 500g y 1kg, molidos según tu método. Retiro o envío en CABA y Zona Sur.",
+      "Café de especialidad de tueste reciente: Bourbon e Italian Blend en 250g, 500g y 1kg, molienda a tu medida. Retiro o envío en CABA y Zona Sur.",
   },
   alternates: {
     canonical: siteUrl,

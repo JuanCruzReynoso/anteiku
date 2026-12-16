@@ -78,7 +78,7 @@ export default function OGImage() {
                 fontFamily: "sans-serif",
               }}
             >
-              Café de especialidad por encargo
+              Café de especialidad de tueste reciente
             </span>
           </div>
         </div>

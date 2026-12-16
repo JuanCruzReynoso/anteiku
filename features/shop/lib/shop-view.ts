@@ -1,3 +1,5 @@
+import { displayCategoryName } from "@/features/product/lib/category-display";
+
 export interface ShopCategory {
   id: string;
   slug: string;
@@ -48,7 +50,7 @@ export function resolveShopView(input: {
   return {
     activeCategory,
     tabs: onSale.map((category) => ({
-      label: category.name,
+      label: displayCategoryName(category),
       value: category.slug,
     })),
   };
